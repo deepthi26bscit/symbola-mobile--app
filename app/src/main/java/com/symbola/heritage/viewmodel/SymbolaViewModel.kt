@@ -512,6 +512,11 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun clearRecentlyViewed() {
+        prefs.setRecentlyViewedIds(emptyList())
+        _uiState.update { it.copy(recentlyViewedIds = emptyList()) }
+    }
+
     fun startQuiz(mode: QuizMode) {
         val sessionQuestions = HeritageRepository.buildQuizSession(mode = mode, size = 8)
         _uiState.update {

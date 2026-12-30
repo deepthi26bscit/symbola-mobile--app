@@ -126,4 +126,15 @@ class HeritageRepositoryTest {
         val (left, right) = HeritageRepository.getRandomComparisonPair()
         assertTrue("Comparison pair items must be distinct", left.id != right.id)
     }
+
+    @Test
+    fun featuredSymbolsAndPopularCategoriesArePopulated() {
+        val featured = HeritageRepository.getFeaturedSymbols(limit = 6)
+        assertEquals(6, featured.size)
+        assertTrue(featured.all { it.category == Category.SYMBOL })
+
+        val popular = HeritageRepository.getPopularTopicCategories()
+        assertTrue(popular.size >= 6)
+        assertTrue(popular.all { it.count > 0 })
+    }
 }

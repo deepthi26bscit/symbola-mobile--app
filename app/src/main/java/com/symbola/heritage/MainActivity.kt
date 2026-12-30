@@ -43,6 +43,7 @@ import com.symbola.heritage.ui.screens.QuizScreen
 import com.symbola.heritage.ui.screens.RegisterScreen
 import com.symbola.heritage.ui.screens.SavedScreen
 import com.symbola.heritage.ui.screens.TimelineScreen
+import com.symbola.heritage.ui.screens.UserDashboardScreen
 import com.symbola.heritage.ui.theme.SymbolaTheme
 import com.symbola.heritage.viewmodel.SymbolaViewModel
 
@@ -52,6 +53,7 @@ private sealed class ScreenRoute(val route: String) {
     data object Register : ScreenRoute("register")
     data object AdminLogin : ScreenRoute("admin_login")
     data object AdminDashboard : ScreenRoute("admin_dashboard")
+    data object UserDashboard : ScreenRoute("user_dashboard")
     data object Home : ScreenRoute("home")
     data object Explore : ScreenRoute("explore")
     data object Timeline : ScreenRoute("timeline")
@@ -172,7 +174,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onSignIn = { email, password, rememberMe ->
                             val err = viewModel.signIn(email, password, rememberMe)
                             if (err == null) {
-                                navController.navigate(ScreenRoute.Home.route) {
+                                navController.navigate(ScreenRoute.UserDashboard.route) {
                                     popUpTo(ScreenRoute.Login.route) { inclusive = true }
                                 }
                             }
@@ -210,7 +212,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                                 rememberMe = rememberMe
                             )
                             if (err == null) {
-                                navController.navigate(ScreenRoute.Home.route) {
+                                navController.navigate(ScreenRoute.UserDashboard.route) {
                                     popUpTo(ScreenRoute.Login.route) { inclusive = true }
                                 }
                             }
@@ -271,6 +273,37 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                     )
                 }
 
+                composable(ScreenRoute.UserDashboard.route) {
+                    UserDashboardScreen(
+                        uiState = uiState,
+                        onBack = {
+                            if (!navController.popBackStack()) {
+                                navController.navigate(ScreenRoute.Home.route)
+                            }
+                        },
+                        onItemClick = openDetail,
+                        onToggleBookmark = viewModel::toggleBookmark,
+                        onClearRecentlyViewed = viewModel::clearRecentlyViewed,
+                        onOpenCategory = { category ->
+                            viewModel.updateSearchQuery("")
+                            viewModel.selectRegion(null)
+                            viewModel.selectCategory(category)
+                            navigateToTab(ScreenRoute.Explore.route)
+                        },
+                        onOpenSearchInAtlas = { query ->
+                            viewModel.selectCategory(null)
+                            viewModel.selectRegion(null)
+                            viewModel.updateSearchQuery(query)
+                            navigateToTab(ScreenRoute.Explore.route)
+                        },
+                        onOpenTimeline = { navigateToTab(ScreenRoute.Timeline.route) },
+                        onOpenQuiz = { navigateToTab(ScreenRoute.Quiz.route) },
+                        onOpenCompare = { navController.navigate(ScreenRoute.Compare.createRoute("lotus")) },
+                        onOpenSaved = { navigateToTab(ScreenRoute.Saved.route) },
+                        onCycleTheme = viewModel::cycleThemeMode
+                    )
+                }
+
                 composable(ScreenRoute.Home.route) {
                     HomeScreen(
                         uiState = uiState,
@@ -288,6 +321,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                             viewModel.updateSearchQuery(query)
                             navigateToTab(ScreenRoute.Explore.route)
                         },
+                        onOpenDashboard = { navController.navigate(ScreenRoute.UserDashboard.route) },
                         onOpenQuiz = { navigateToTab(ScreenRoute.Quiz.route) },
                         onOpenTimeline = { navigateToTab(ScreenRoute.Timeline.route) },
                         onOpenCompare = { navController.navigate(ScreenRoute.Compare.createRoute("lotus")) },
@@ -331,6 +365,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onSetThemeMode = viewModel::setThemeMode,
                         onResetProgress = viewModel::resetAllProgress,
                         onOpenExplore = { navigateToTab(ScreenRoute.Explore.route) },
+                        onOpenDashboard = { navController.navigate(ScreenRoute.UserDashboard.route) },
                         onOpenLogin = { navController.navigate(ScreenRoute.Login.route) },
                         onOpenAdminPortal = {
                             if (uiState.isAdminSignedIn) {

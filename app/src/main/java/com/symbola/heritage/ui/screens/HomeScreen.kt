@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Quiz
@@ -115,6 +116,7 @@ fun HomeScreen(
     onToggleBookmark: (String) -> Unit,
     onOpenExplore: (Category?, Region?) -> Unit,
     onOpenSearchWithQuery: (String) -> Unit,
+    onOpenDashboard: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenCompare: () -> Unit,
@@ -158,6 +160,7 @@ fun HomeScreen(
                         totalCount = HeritageRepository.allItems.size,
                         horizontalPadding = horizontalPadding,
                         onSearchTap = { onOpenExplore(null, null) },
+                        onOpenDashboard = onOpenDashboard,
                         onCycleTheme = onCycleTheme
                     )
                 }
@@ -418,6 +421,7 @@ private fun HomeCulturalHeroHeader(
     totalCount: Int,
     horizontalPadding: androidx.compose.ui.unit.Dp,
     onSearchTap: () -> Unit,
+    onOpenDashboard: () -> Unit,
     onCycleTheme: () -> Unit
 ) {
     Box(
@@ -483,18 +487,32 @@ private fun HomeCulturalHeroHeader(
                     )
                 }
 
-                IconButton(
-                    onClick = onCycleTheme,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .background(Color.White.copy(alpha = 0.14f), CircleShape)
-                ) {
-                    Icon(
-                        imageVector = if (themeMode == ThemeMode.DARK)
-                            Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                        contentDescription = "Toggle theme",
-                        tint = Color(0xFFF7E0A3)
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    IconButton(
+                        onClick = onOpenDashboard,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .background(Color.White.copy(alpha = 0.14f), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Dashboard,
+                            contentDescription = "User Dashboard",
+                            tint = Color(0xFFFAF4EA)
+                        )
+                    }
+                    IconButton(
+                        onClick = onCycleTheme,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .background(Color.White.copy(alpha = 0.14f), CircleShape)
+                    ) {
+                        Icon(
+                            imageVector = if (themeMode == ThemeMode.DARK)
+                                Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                            contentDescription = "Toggle theme",
+                            tint = Color(0xFFF7E0A3)
+                        )
+                    }
                 }
             }
 

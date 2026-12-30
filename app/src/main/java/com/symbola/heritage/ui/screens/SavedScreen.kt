@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Bookmarks
+import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Explore
@@ -68,6 +69,7 @@ fun SavedScreen(
     onSetThemeMode: (ThemeMode) -> Unit,
     onResetProgress: () -> Unit,
     onOpenExplore: () -> Unit,
+    onOpenDashboard: () -> Unit,
     onOpenLogin: () -> Unit,
     onOpenAdminPortal: () -> Unit,
     onSignOut: () -> Unit
@@ -312,6 +314,12 @@ fun SavedScreen(
                     }
                 }
 
+                SettingsRow(
+                    icon = Icons.Rounded.Dashboard,
+                    title = "Open User Dashboard",
+                    subtitle = "Featured symbols, recent topics, categories & search",
+                    onClick = onOpenDashboard
+                )
                 SettingsRow(
                     icon = Icons.Rounded.AdminPanelSettings,
                     title = "Administrator Portal",

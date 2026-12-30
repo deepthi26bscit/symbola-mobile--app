@@ -35,6 +35,73 @@ object HeritageRepository {
         val relatedItemId: String
     )
 
+    data class PopularTopicCategory(
+        val id: String,
+        val title: String,
+        val subtitle: String,
+        val count: Int,
+        val accentHex: Long,
+        val filterCategory: Category? = null,
+        val searchQuery: String = ""
+    )
+
+    fun getFeaturedSymbols(limit: Int = 6): List<HeritageItem> {
+        val preferredIds = listOf("lotus", "ankh", "sankofa", "torii", "mandala", "kintsugi", "koru", "nazar")
+        val curated = preferredIds.mapNotNull { itemByIdMap[it] }
+        return (curated + symbols.filterNot { it.id in preferredIds }).take(limit)
+    }
+
+    fun getPopularTopicCategories(): List<PopularTopicCategory> = listOf(
+        PopularTopicCategory(
+            id = "cat_symbols",
+            title = "Sacred Symbols",
+            subtitle = "Meanings & emblems",
+            count = getCountByCategory(Category.SYMBOL),
+            accentHex = 0xFF9E3E2A,
+            filterCategory = Category.SYMBOL
+        ),
+        PopularTopicCategory(
+            id = "cat_traditions",
+            title = "World Traditions",
+            subtitle = "Festivals & rituals",
+            count = getCountByCategory(Category.TRADITION),
+            accentHex = 0xFFC48F2A,
+            filterCategory = Category.TRADITION
+        ),
+        PopularTopicCategory(
+            id = "cat_heritage",
+            title = "Living Heritage",
+            subtitle = "Crafts & wonders",
+            count = getCountByCategory(Category.HERITAGE),
+            accentHex = 0xFF1E4D4E,
+            filterCategory = Category.HERITAGE
+        ),
+        PopularTopicCategory(
+            id = "topic_protection",
+            title = "Protection",
+            subtitle = "Talismans & guards",
+            count = filterItems("protection", null, null, SortOrder.ALPHABETICAL).size,
+            accentHex = 0xFF1A4F8B,
+            searchQuery = "protection"
+        ),
+        PopularTopicCategory(
+            id = "topic_crafts",
+            title = "Textiles & Craft",
+            subtitle = "Weaving & ceramics",
+            count = filterItems("craft", null, null, SortOrder.ALPHABETICAL).size,
+            accentHex = 0xFF6B3E52,
+            searchQuery = "craft"
+        ),
+        PopularTopicCategory(
+            id = "topic_festivals",
+            title = "Festivals",
+            subtitle = "Seasonal gatherings",
+            count = filterItems("festival", null, null, SortOrder.ALPHABETICAL).size,
+            accentHex = 0xFFB86B22,
+            searchQuery = "festival"
+        )
+    )
+
     val proverbs: List<CulturalProverb> = listOf(
         CulturalProverb(
             quote = "It is not wrong to go back for that which you have forgotten.",
