@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
@@ -116,6 +117,7 @@ fun HomeScreen(
     onOpenSearchWithQuery: (String) -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenTimeline: () -> Unit,
+    onOpenCompare: () -> Unit,
     onCycleTheme: () -> Unit
 ) {
     val dailyItem = uiState.symbolOfTheDay
@@ -203,7 +205,8 @@ fun HomeScreen(
                         horizontalPadding = horizontalPadding,
                         onOpenAtlas = { onOpenExplore(null, null) },
                         onOpenQuiz = onOpenQuiz,
-                        onOpenTimeline = onOpenTimeline
+                        onOpenTimeline = onOpenTimeline,
+                        onOpenCompare = onOpenCompare
                     )
                 }
 
@@ -375,7 +378,29 @@ fun HomeScreen(
                     }
                 }
 
-                // 10. Editorial Heritage Closing Quote
+                // 10. Proverbs & Ancestral Wisdom Carousel
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SectionHeader(
+                            title = "Proverbs & Living Wisdom",
+                            subtitle = "Timeless voices from around the globe",
+                            modifier = Modifier.padding(horizontal = horizontalPadding)
+                        )
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = horizontalPadding),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(HeritageRepository.proverbs) { proverb ->
+                                ProverbCard(
+                                    proverb = proverb,
+                                    onClick = { onItemClick(proverb.relatedItemId) }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // 11. Editorial Heritage Closing Quote
                 item {
                     HeritageQuoteCard(
                         modifier = Modifier.padding(horizontal = horizontalPadding)
@@ -788,7 +813,8 @@ private fun QuickNavigationBento(
     horizontalPadding: androidx.compose.ui.unit.Dp,
     onOpenAtlas: () -> Unit,
     onOpenQuiz: () -> Unit,
-    onOpenTimeline: () -> Unit
+    onOpenTimeline: () -> Unit,
+    onOpenCompare: () -> Unit
 ) {
     if (isWide) {
         Row(
@@ -807,9 +833,18 @@ private fun QuickNavigationBento(
                 modifier = Modifier.weight(1f)
             )
             BentoNavTile(
+                icon = Icons.Rounded.SwapHoriz,
+                title = "Compare Cultures",
+                subtitle = "Side-by-side stories",
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                onClick = onOpenCompare,
+                modifier = Modifier.weight(1f)
+            )
+            BentoNavTile(
                 icon = Icons.Rounded.Quiz,
-                title = "Heritage Quiz",
-                subtitle = if (bestQuizPercent > 0) "Best score: $bestQuizPercent%" else "4 challenge modes",
+                title = "Quiz & Cards",
+                subtitle = if (bestQuizPercent > 0) "Best score: $bestQuizPercent%" else "4 modes + flip cards",
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 onClick = onOpenQuiz,
@@ -817,7 +852,7 @@ private fun QuickNavigationBento(
             )
             BentoNavTile(
                 icon = Icons.Rounded.Timeline,
-                title = "World Timeline",
+                title = "Timeline",
                 subtitle = "3000 BCE → Today",
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -836,20 +871,20 @@ private fun QuickNavigationBento(
             ) {
                 BentoNavTile(
                     icon = Icons.Rounded.Quiz,
-                    title = "Heritage Quiz",
-                    subtitle = if (bestQuizPercent > 0) "Best: $bestQuizPercent%" else "Test wisdom",
+                    title = "Quiz & Cards",
+                    subtitle = if (bestQuizPercent > 0) "Best: $bestQuizPercent%" else "Test & study",
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     onClick = onOpenQuiz,
                     modifier = Modifier.weight(1f)
                 )
                 BentoNavTile(
-                    icon = Icons.Rounded.Timeline,
-                    title = "World Timeline",
-                    subtitle = "5,000 yrs history",
+                    icon = Icons.Rounded.SwapHoriz,
+                    title = "Compare",
+                    subtitle = "Side-by-side",
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    onClick = onOpenTimeline,
+                    onClick = onOpenCompare,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -1194,6 +1229,41 @@ private fun TraditionEditorialCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProverbCard(
+    proverb: HeritageRepository.CulturalProverb,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .width(268.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "“${proverb.quote}”",
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontStyle = FontStyle.Italic,
+                    lineHeight = 20.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = proverb.origin,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
             )
         }
     }

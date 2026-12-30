@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -74,7 +75,8 @@ fun DetailScreen(
     onBack: () -> Unit,
     onToggleBookmark: () -> Unit,
     onMarkExplored: (String) -> Unit,
-    onNavigateToItem: (String) -> Unit
+    onNavigateToItem: (String) -> Unit,
+    onCompareWith: (String) -> Unit
 ) {
     val item = remember(itemId) { HeritageRepository.getItemById(itemId) }
     if (item == null) {
@@ -125,7 +127,7 @@ fun DetailScreen(
             append("${item.title} (${item.nativeOrAltName})\n")
             append("Origin: ${item.origin} • ${item.eraLabel}\n\n")
             append("${item.coreMeaning}\n\n")
-            append("Discovered via Symbola – Cultural & Heritage")
+            append("Discovered via Symbola – Cultural Symbols, Traditions & Heritage from Around the World")
         }
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -181,6 +183,22 @@ fun DetailScreen(
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            IconButton(
+                                onClick = {
+                                    tts.stop()
+                                    onCompareWith(item.id)
+                                },
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(Color.Black.copy(alpha = 0.28f), CircleShape)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.SwapHoriz,
+                                    contentDescription = "Compare",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                             IconButton(
                                 onClick = shareItem,
                                 modifier = Modifier

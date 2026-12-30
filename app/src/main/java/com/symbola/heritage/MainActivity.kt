@@ -31,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.symbola.heritage.ui.screens.CompareScreen
 import com.symbola.heritage.ui.screens.DetailScreen
 import com.symbola.heritage.ui.screens.ExploreScreen
 import com.symbola.heritage.ui.screens.HomeScreen
@@ -48,6 +49,9 @@ private sealed class ScreenRoute(val route: String) {
     data object Timeline : ScreenRoute("timeline")
     data object Quiz : ScreenRoute("quiz")
     data object Saved : ScreenRoute("saved")
+    data object Compare : ScreenRoute("compare/{leftId}") {
+        fun createRoute(leftId: String = "lotus") = "compare/$leftId"
+    }
     data object Detail : ScreenRoute("detail/{itemId}") {
         fun createRoute(itemId: String) = "detail/$itemId"
     }
@@ -170,6 +174,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         },
                         onOpenQuiz = { navigateToTab(ScreenRoute.Quiz.route) },
                         onOpenTimeline = { navigateToTab(ScreenRoute.Timeline.route) },
+                        onOpenCompare = { navController.navigate(ScreenRoute.Compare.createRoute("lotus")) },
                         onCycleTheme = viewModel::cycleThemeMode
                     )
                 }
@@ -224,7 +229,22 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onBack = { navController.popBackStack() },
                         onToggleBookmark = { viewModel.toggleBookmark(itemId) },
                         onMarkExplored = viewModel::markExplored,
-                        onNavigateToItem = openDetail
+                        onNavigateToItem = openDetail,
+                        onCompareWith = { leftId ->
+                            navController.navigate(ScreenRoute.Compare.createRoute(leftId))
+                        }
+                    )
+                }
+
+                composable(
+                    route = ScreenRoute.Compare.route,
+                    arguments = listOf(navArgument("leftId") { type = NavType.StringType })
+                ) { entry ->
+                    val leftId = entry.arguments?.getString("leftId")
+                    CompareScreen(
+                        initialLeftId = leftId,
+                        onBack = { navController.popBackStack() },
+                        onOpenDetail = openDetail
                     )
                 }
             }

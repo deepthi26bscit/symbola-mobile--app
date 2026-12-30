@@ -29,6 +29,48 @@ object HeritageRepository {
     fun getRelatedItems(item: HeritageItem): List<HeritageItem> =
         item.relatedIds.mapNotNull { itemByIdMap[it] }
 
+    data class CulturalProverb(
+        val quote: String,
+        val origin: String,
+        val relatedItemId: String
+    )
+
+    val proverbs: List<CulturalProverb> = listOf(
+        CulturalProverb(
+            quote = "It is not wrong to go back for that which you have forgotten.",
+            origin = "Akan Proverb • Ghana",
+            relatedItemId = "sankofa"
+        ),
+        CulturalProverb(
+            quote = "Fall down seven times, stand up eight.",
+            origin = "Japanese Proverb • Nanakorobi Yaoki",
+            relatedItemId = "daruma"
+        ),
+        CulturalProverb(
+            quote = "When an old griot dies, a library burns down.",
+            origin = "West African Oral Heritage",
+            relatedItemId = "griot"
+        ),
+        CulturalProverb(
+            quote = "Treasure every meeting, for it can never recur.",
+            origin = "Japanese Tea Saying • Ichigo Ichie",
+            relatedItemId = "tea_ceremony"
+        ),
+        CulturalProverb(
+            quote = "Harmony among people, nature, and the sacred sustains the harvest.",
+            origin = "Balinese Philosophy • Tri Hita Karana",
+            relatedItemId = "subak"
+        )
+    )
+
+    fun getRandomComparisonPair(): Pair<HeritageItem, HeritageItem> {
+        val pool = allItems.shuffled()
+        val first = pool.first()
+        val second = pool.firstOrNull { it.id != first.id && it.region != first.region }
+            ?: pool.first { it.id != first.id }
+        return first to second
+    }
+
     fun getSymbolOfTheDay(calendar: Calendar = Calendar.getInstance()): HeritageItem {
         val dayOfYear = calendar.get(Calendar.DAY_OF_YEAR)
         val index = (dayOfYear - 1).coerceAtLeast(0) % symbols.size

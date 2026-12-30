@@ -240,7 +240,7 @@ fun SavedScreen(
                 SettingsRow(
                     icon = Icons.Rounded.Info,
                     title = "About Symbola",
-                    subtitle = "Version 1.0.0 • Cultural & Heritage",
+                    subtitle = "Version 1.0.0 • Cultural Symbols, Traditions & Heritage",
                     onClick = { showAboutDialog = true }
                 )
                 SettingsRow(
@@ -280,10 +280,10 @@ fun SavedScreen(
     if (showAboutDialog) {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
-            title = { Text("Symbola – Cultural & Heritage") },
+            title = { Text("Symbola – Cultural Symbols, Traditions & Heritage") },
             text = {
                 Text(
-                    "Symbola is a respectful offline cultural encyclopedia celebrating 46+ symbols, living traditions, and heritage crafts from around the world.\n\nEvery symbol illustration is rendered locally as crisp vector art so you can read, listen, and learn anywhere."
+                    "Symbola – Cultural Symbols, Traditions & Heritage from Around the World is a respectful offline cultural encyclopedia celebrating 46 curated symbols, living traditions, and heritage crafts across six global regions.\n\nEvery symbol illustration is rendered locally as crisp vector art so you can read, compare, listen, study flashcards, and learn anywhere."
                 )
             },
             confirmButton = {

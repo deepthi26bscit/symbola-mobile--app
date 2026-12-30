@@ -112,4 +112,18 @@ class HeritageRepositoryTest {
         assertTrue("quiz_novice" in unlocked)
         assertTrue("quiz_master" in unlocked)
     }
+
+    @Test
+    fun proverbsAndComparisonPairsAreValid() {
+        assertTrue(HeritageRepository.proverbs.size >= 5)
+        HeritageRepository.proverbs.forEach { proverb ->
+            assertNotNull(
+                "Proverb links to missing item '${proverb.relatedItemId}'",
+                HeritageRepository.getItemById(proverb.relatedItemId)
+            )
+            assertTrue(proverb.quote.isNotBlank())
+        }
+        val (left, right) = HeritageRepository.getRandomComparisonPair()
+        assertTrue("Comparison pair items must be distinct", left.id != right.id)
+    }
 }

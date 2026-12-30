@@ -1,6 +1,6 @@
-# Symbola – Cultural & Heritage
+# Symbola – Cultural Symbols, Traditions & Heritage from Around the World
 
-A modern, offline-first **Android Jetpack Compose (Material 3)** application dedicated to exploring cultural symbols, world traditions, festivals, and living heritage from across six global regions.
+A modern, offline-first **Android Jetpack Compose (Material 3)** application dedicated to explaining cultural symbols, world traditions, festivals, and living heritage from across six global regions.
 
 ## Highlights & Features
 
@@ -8,19 +8,18 @@ A modern, offline-first **Android Jetpack Compose (Material 3)** application ded
   - **24 Cultural Symbols**: Sacred Lotus, Yin & Yang, Ankh, Torii Gate, Nazar, Hamsa, Sankofa, Triquetra, Koru, Dreamcatcher, Chakana, Ouroboros, Rangoli & Kolam Star, Daruma, Eye of Horus, Fleur-de-lis, Ensō Circle, Cosmic Mandala, Tree of Life, Gye Nyame, Winged Scarab, Kente Royal Weave, Kintsugi, and Endless Knot.
   - **12 World Traditions & Festivals**: Diwali, Hanami, Día de los Muertos, Lunar New Year, Nowruz, Inti Raymi, Timkat, Holi, Obon, Mid-Autumn Festival, Waitangi Day & Kapa Haka, and Songkran.
   - **10 Living Heritage Crafts & Wonders**: Moroccan Zellige, Indian Hand Block Printing, Mexican Talavera, Scottish Tartan, Japanese Tea Ceremony, Balinese Subak, West African Griot Tradition, Georgian Polyphonic Singing, Persian Carpet Weaving, and Kyoto Machiya.
+- **Responsive Modern Home Screen**: Ornamental vector mandala & Zellige masthead backdrop, frosted search bar, swipeable 3-card *Cultural Spotlight* carousel, theme pills (*Protection*, *Renewal*, *Balance*, *Ancestry*, *Wisdom*, *Living Craft*), *World Heritage Region* watermark cards, **Proverbs & Living Wisdom** strip, and adaptive phone/tablet layouts (`BoxWithConstraints`).
+- **Compare Heritage Tool (Side-by-Side)**: Compare any two symbols, traditions, or crafts across origin, era, core meaning, color palettes, rituals, and UNESCO status—with instant Swap and Random Pair controls.
+- **Study Flashcards & Interactive Quiz**: Flip illustrated symbol flashcards for offline study, or take 4-mode quizzes with visual emblem clues, streak tracking, explanations, and rank titles.
 - **Custom Vector Artwork (`Canvas`)**: Every single entry features its own hand-crafted, crisp geometric vector emblem rendered locally—zero broken images, instant load, fully offline.
-- **Symbol of the Day**: Rotating daily cultural spotlight with pronunciation, era, origin, and quick bookmark.
-- **Interactive Cultural Atlas**: Live search across names, origins, meanings, and tags; filter by category (`Symbols`, `Traditions`, `Living Heritage`) and region (`Asia`, `Africa`, `Europe`, `Americas`, `Middle East`, `Oceania`); sort (`A–Z`, `By Region`, `Oldest First`); toggle Grid/List views.
-- **Deep-Dive Detail Pages**:
-  - Historical context, core meaning, rituals & living usage
-  - **Color & Palette Symbolism** swatches
-  - **Offline Audio Pronunciation & Narration** via Android `TextToSpeech`
-  - **UNESCO recognition** badges & respectful cultural attribution notes
-  - **Share** stories cleanly via native Android share sheet
-  - Connected **Related Heritage** links
-- **World Heritage Timeline**: Scroll through 5,000 years from c. 3000 BCE to living traditions today.
-- **Interactive Heritage Quiz**: Four challenge modes, visual emblem clues, instant cultural explanations, streak counter, rank titles, and persisted high scores.
-- **Personal Vault & Badges**: Persistent bookmarks, explored progress tracking, 6 unlockable achievement badges, Light/Dark/System theme toggle.
+- **Deep-Dive Detail Pages**: Color symbolism swatches, offline Android `TextToSpeech` pronunciation & narration, UNESCO badges, respectful cultural notes, native Share sheet, and Connected Heritage links.
+- **World Heritage Timeline**: 5,000 years from c. 3000 BCE to living traditions today.
+- **Personal Vault & Badges**: Persistent bookmarks, explored tracking, 6 unlockable achievement badges, Light/Dark/System theme modes.
+
+## Prebuilt APK
+
+An installable debug APK is included directly in the repository at:
+- `apk/Symbola-cultural-and-heritage-debug.apk`
 
 ## Tech Stack
 
