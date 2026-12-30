@@ -60,6 +60,7 @@ data class SymbolaUiState(
     val filteredItems: List<HeritageItem> = HeritageRepository.allItems.sortedBy { it.title },
     val bookmarkedIds: Set<String> = emptySet(),
     val recentlyViewedIds: List<String> = emptyList(),
+    val recentSearches: List<String> = emptyList(),
     val exploredIds: Set<String> = emptySet(),
     val bestQuizScorePercent: Int = 0,
     val quizzesCompleted: Int = 0,
@@ -106,6 +107,7 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
             symbolOfTheDay = HeritageRepository.getSymbolOfTheDay(),
             bookmarkedIds = bookmarks,
             recentlyViewedIds = recent,
+            recentSearches = prefs.getRecentSearches(),
             exploredIds = explored,
             bestQuizScorePercent = bestScore,
             quizzesCompleted = quizCount,
@@ -515,6 +517,31 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
     fun clearRecentlyViewed() {
         prefs.setRecentlyViewedIds(emptyList())
         _uiState.update { it.copy(recentlyViewedIds = emptyList()) }
+    }
+
+    fun recordRecentSearch(query: String) {
+        val cleaned = query.trim()
+        if (cleaned.length < 2) return
+        _uiState.update { state ->
+            val updated = (listOf(cleaned) + state.recentSearches.filterNot {
+                it.equals(cleaned, ignoreCase = true)
+            }).take(10)
+            prefs.setRecentSearches(updated)
+            state.copy(recentSearches = updated)
+        }
+    }
+
+    fun removeRecentSearch(query: String) {
+        _uiState.update { state ->
+            val updated = state.recentSearches.filterNot { it == query }
+            prefs.setRecentSearches(updated)
+            state.copy(recentSearches = updated)
+        }
+    }
+
+    fun clearRecentSearches() {
+        prefs.setRecentSearches(emptyList())
+        _uiState.update { it.copy(recentSearches = emptyList()) }
     }
 
     fun startQuiz(mode: QuizMode) {

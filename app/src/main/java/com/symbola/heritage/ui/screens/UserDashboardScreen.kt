@@ -389,6 +389,9 @@ fun UserDashboardScreen(
                             )
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 item {
+                                    QuickNavChip(Icons.Rounded.Search, "Smart Search") { onOpenSearchInAtlas("") }
+                                }
+                                item {
                                     QuickNavChip(Icons.AutoMirrored.Rounded.MenuBook, "Encyclopedia", onOpenEncyclopedia)
                                 }
                                 item {

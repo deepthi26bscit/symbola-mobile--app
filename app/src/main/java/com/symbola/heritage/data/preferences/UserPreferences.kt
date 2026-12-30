@@ -145,6 +145,18 @@ class UserPreferences(context: Context) {
         prefs.edit().putStringSet(KEY_ADMIN_RESOLVED_REPORTS, ids).apply()
     }
 
+    fun getRecentSearches(): List<String> {
+        val raw = prefs.getString(KEY_RECENT_SEARCHES, "") ?: ""
+        return if (raw.isBlank()) emptyList()
+        else raw.split("|||").map { it.trim() }.filter { it.isNotEmpty() }
+    }
+
+    fun setRecentSearches(queries: List<String>) {
+        prefs.edit()
+            .putString(KEY_RECENT_SEARCHES, queries.take(10).joinToString("|||"))
+            .apply()
+    }
+
     fun clearProgress() {
         val keepOnboarding = isOnboardingDone()
         val keepTheme = getThemeMode()
@@ -215,5 +227,6 @@ class UserPreferences(context: Context) {
         private const val KEY_ADMIN_LOCKED_UNTIL = "admin_auth_locked_until"
         private const val KEY_ADMIN_REVIEWED_REPORTS = "admin_reviewed_reports"
         private const val KEY_ADMIN_RESOLVED_REPORTS = "admin_resolved_reports"
+        private const val KEY_RECENT_SEARCHES = "recent_searches"
     }
 }

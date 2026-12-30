@@ -523,6 +523,207 @@ object HeritageRepository {
 
     fun getCountByCategory(category: Category): Int = allItems.count { it.category == category }
 
+    enum class SearchScope(val label: String, val hint: String) {
+        ALL("All", "Search name, country, culture, or category..."),
+        NAME("Name", "Search symbol name or native script..."),
+        COUNTRY("Country", "Search India, Japan, Egypt, Greece..."),
+        CULTURE("Culture", "Search Tamil, Akan, Maya, Māori, Zen..."),
+        CATEGORY("Category", "Search Symbol, Tradition, or Heritage...")
+    }
+
+    data class SearchResultItem(
+        val item: HeritageItem,
+        val matchReasons: List<String>,
+        val relevanceScore: Int
+    )
+
+    val trendingSearches: List<Pair<String, SearchScope>> = listOf(
+        "Lotus" to SearchScope.NAME,
+        "Tamil" to SearchScope.CULTURE,
+        "Japan" to SearchScope.COUNTRY,
+        "Egypt" to SearchScope.COUNTRY,
+        "Adinkra" to SearchScope.CULTURE,
+        "Festival" to SearchScope.CATEGORY,
+        "Silk" to SearchScope.CULTURE,
+        "Greece" to SearchScope.COUNTRY,
+        "Protection" to SearchScope.CULTURE,
+        "Heritage" to SearchScope.CATEGORY
+    )
+
+    private val itemCountryMap: Map<String, List<String>> by lazy {
+        val map = mutableMapOf<String, MutableList<String>>()
+        worldCountries.forEach { country ->
+            country.itemIds.forEach { id ->
+                map.getOrPut(id) { mutableListOf() }.add(country.countryName)
+            }
+        }
+        map
+    }
+
+    fun getCountriesForItem(itemId: String): List<String> = itemCountryMap[itemId].orEmpty()
+
+    fun smartSearch(
+        query: String,
+        scope: SearchScope = SearchScope.ALL,
+        category: Category? = null,
+        countryId: String? = null,
+        region: Region? = null,
+        onlyUnesco: Boolean = false
+    ): List<SearchResultItem> {
+        val countryItemSet = countryId?.let { cid ->
+            worldCountries.firstOrNull { it.id == cid }?.itemIds?.toSet()
+        }
+        val trimmed = query.trim().lowercase()
+        val tokens = trimmed.split(Regex("\\s+")).filter { it.isNotBlank() }
+
+        val candidates = allItems.filter { item ->
+            (category == null || item.category == category) &&
+                (region == null || item.region == region) &&
+                (countryItemSet == null || item.id in countryItemSet) &&
+                (!onlyUnesco || item.unescoOrStatus != null)
+        }
+
+        if (tokens.isEmpty()) {
+            return candidates
+                .sortedBy { it.title }
+                .map { item ->
+                    val reasons = buildList {
+                        if (countryId != null) {
+                            worldCountries.firstOrNull { it.id == countryId }?.countryName?.let { add(it) }
+                        }
+                        if (category != null) add(category.label)
+                        if (onlyUnesco) add("UNESCO")
+                    }
+                    SearchResultItem(item = item, matchReasons = reasons, relevanceScore = 1)
+                }
+        }
+
+        return candidates.mapNotNull { item ->
+            val titleLow = item.title.lowercase()
+            val nativeLow = item.nativeOrAltName.lowercase()
+            val originLow = item.origin.lowercase()
+            val regionLow = "${item.region.label} ${item.region.shortLabel}".lowercase()
+            val catLow = "${item.category.label} ${item.category.pluralLabel}".lowercase()
+            val taglineLow = item.shortTagline.lowercase()
+            val meaningLow = item.coreMeaning.lowercase()
+            val historyLow = item.historicalContext.lowercase()
+            val tagsLow = item.tags.map { it.lowercase() }
+            val countries = itemCountryMap[item.id].orEmpty()
+            val countriesLow = countries.map { it.lowercase() }
+
+            var score = 0
+            val reasons = linkedSetOf<String>()
+            var allTokensMatched = true
+
+            for (tok in tokens) {
+                var tokenMatched = false
+
+                if (scope == SearchScope.ALL || scope == SearchScope.NAME) {
+                    if (titleLow == tok) {
+                        score += 120
+                        reasons.add("Name")
+                        tokenMatched = true
+                    } else if (titleLow.startsWith(tok)) {
+                        score += 90
+                        reasons.add("Name")
+                        tokenMatched = true
+                    } else if (titleLow.contains(tok)) {
+                        score += 65
+                        reasons.add("Name")
+                        tokenMatched = true
+                    } else if (nativeLow.contains(tok)) {
+                        score += 55
+                        reasons.add("Native Name")
+                        tokenMatched = true
+                    }
+                }
+
+                if (scope == SearchScope.ALL || scope == SearchScope.COUNTRY) {
+                    val matchedCountry = countries.firstOrNull { it.lowercase().contains(tok) }
+                    if (matchedCountry != null) {
+                        score += 70
+                        reasons.add("Country: $matchedCountry")
+                        tokenMatched = true
+                    } else if (originLow.contains(tok)) {
+                        score += 60
+                        reasons.add("Origin")
+                        tokenMatched = true
+                    } else if (regionLow.contains(tok)) {
+                        score += 35
+                        reasons.add("Region")
+                        tokenMatched = true
+                    }
+                }
+
+                if (scope == SearchScope.ALL || scope == SearchScope.CULTURE) {
+                    if (tagsLow.any { it == tok }) {
+                        score += 55
+                        reasons.add("Culture / Tag")
+                        tokenMatched = true
+                    } else if (tagsLow.any { it.contains(tok) } || originLow.contains(tok)) {
+                        score += 42
+                        reasons.add("Culture")
+                        tokenMatched = true
+                    } else if (scope == SearchScope.CULTURE &&
+                        (taglineLow.contains(tok) || meaningLow.contains(tok) || historyLow.contains(tok) || countriesLow.any { it.contains(tok) })
+                    ) {
+                        score += 24
+                        reasons.add("Meaning & Context")
+                        tokenMatched = true
+                    }
+                }
+
+                if (scope == SearchScope.ALL || scope == SearchScope.CATEGORY) {
+                    val matchesKnownCategoryLabel = Category.entries.any {
+                        it.label.lowercase().contains(tok) || it.pluralLabel.lowercase().contains(tok)
+                    }
+                    if (catLow.contains(tok)) {
+                        score += 50
+                        reasons.add("Category: ${item.category.label}")
+                        tokenMatched = true
+                    } else if (scope == SearchScope.CATEGORY && !matchesKnownCategoryLabel && tagsLow.any { it.contains(tok) }) {
+                        score += 28
+                        reasons.add("Topic")
+                        tokenMatched = true
+                    }
+                }
+
+                // In ALL scope, fall back gently to meaning/history matches so rich queries still discover entries
+                if (!tokenMatched && scope == SearchScope.ALL) {
+                    when {
+                        taglineLow.contains(tok) -> {
+                            score += 22
+                            reasons.add("Tagline")
+                            tokenMatched = true
+                        }
+                        meaningLow.contains(tok) -> {
+                            score += 14
+                            reasons.add("Meaning")
+                            tokenMatched = true
+                        }
+                        historyLow.contains(tok) -> {
+                            score += 10
+                            reasons.add("History")
+                            tokenMatched = true
+                        }
+                    }
+                }
+
+                if (!tokenMatched) {
+                    allTokensMatched = false
+                    break
+                }
+            }
+
+            if (!allTokensMatched) null
+            else SearchResultItem(
+                item = item,
+                matchReasons = reasons.take(3).toList(),
+                relevanceScore = score + if (titleLow.contains(trimmed)) 40 else 0
+            )
+        }.sortedWith(compareByDescending<SearchResultItem> { it.relevanceScore }.thenBy { it.item.title })
+    }
+
     fun filterItems(
         query: String,
         category: Category?,
@@ -533,12 +734,18 @@ object HeritageRepository {
         val filtered = allItems.filter { item ->
             val matchesCategory = category == null || item.category == category
             val matchesRegion = region == null || item.region == region
+            val countries = itemCountryMap[item.id].orEmpty()
             val matchesQuery = trimmed.isEmpty() ||
                 item.title.lowercase().contains(trimmed) ||
                 item.nativeOrAltName.lowercase().contains(trimmed) ||
                 item.origin.lowercase().contains(trimmed) ||
+                item.region.label.lowercase().contains(trimmed) ||
+                item.category.label.lowercase().contains(trimmed) ||
+                item.category.pluralLabel.lowercase().contains(trimmed) ||
                 item.shortTagline.lowercase().contains(trimmed) ||
                 item.coreMeaning.lowercase().contains(trimmed) ||
+                item.historicalContext.lowercase().contains(trimmed) ||
+                countries.any { it.lowercase().contains(trimmed) } ||
                 item.tags.any { it.lowercase().contains(trimmed) }
             matchesCategory && matchesRegion && matchesQuery
         }

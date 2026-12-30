@@ -45,6 +45,7 @@ import com.symbola.heritage.ui.screens.OnboardingScreen
 import com.symbola.heritage.ui.screens.QuizScreen
 import com.symbola.heritage.ui.screens.RegisterScreen
 import com.symbola.heritage.ui.screens.SavedScreen
+import com.symbola.heritage.ui.screens.SearchScreen
 import com.symbola.heritage.ui.screens.TamilNaduHeritageScreen
 import com.symbola.heritage.ui.screens.TimelineScreen
 import com.symbola.heritage.ui.screens.UserDashboardScreen
@@ -62,6 +63,10 @@ private sealed class ScreenRoute(val route: String) {
     data object TamilNadu : ScreenRoute("tamil_nadu")
     data object IndianCulture : ScreenRoute("indian_culture")
     data object GlobalCulture : ScreenRoute("global_culture")
+    data object Search : ScreenRoute("search?q={q}") {
+        fun createRoute(query: String = "") =
+            "search?q=${android.net.Uri.encode(query)}"
+    }
     data object Home : ScreenRoute("home")
     data object Explore : ScreenRoute("explore")
     data object Timeline : ScreenRoute("timeline")
@@ -281,6 +286,27 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                     )
                 }
 
+                composable(
+                    route = ScreenRoute.Search.route,
+                    arguments = listOf(navArgument("q") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    })
+                ) { entry ->
+                    val initialQuery = entry.arguments?.getString("q") ?: ""
+                    SearchScreen(
+                        initialQuery = initialQuery,
+                        bookmarkedIds = uiState.bookmarkedIds,
+                        recentSearches = uiState.recentSearches,
+                        onBack = { navController.popBackStack() },
+                        onItemClick = openDetail,
+                        onToggleBookmark = viewModel::toggleBookmark,
+                        onRecordSearch = viewModel::recordRecentSearch,
+                        onRemoveRecentSearch = viewModel::removeRecentSearch,
+                        onClearRecentSearches = viewModel::clearRecentSearches
+                    )
+                }
+
                 composable(ScreenRoute.GlobalCulture.route) {
                     GlobalCultureScreen(
                         bookmarkedIds = uiState.bookmarkedIds,
@@ -335,10 +361,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                             navigateToTab(ScreenRoute.Explore.route)
                         },
                         onOpenSearchInAtlas = { query ->
-                            viewModel.selectCategory(null)
-                            viewModel.selectRegion(null)
-                            viewModel.updateSearchQuery(query)
-                            navigateToTab(ScreenRoute.Explore.route)
+                            navController.navigate(ScreenRoute.Search.createRoute(query))
                         },
                         onOpenEncyclopedia = { navController.navigate(ScreenRoute.Encyclopedia.route) },
                         onOpenTamilNadu = { navController.navigate(ScreenRoute.TamilNadu.route) },
@@ -364,10 +387,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                             navigateToTab(ScreenRoute.Explore.route)
                         },
                         onOpenSearchWithQuery = { query ->
-                            viewModel.selectCategory(null)
-                            viewModel.selectRegion(null)
-                            viewModel.updateSearchQuery(query)
-                            navigateToTab(ScreenRoute.Explore.route)
+                            navController.navigate(ScreenRoute.Search.createRoute(query))
                         },
                         onOpenDashboard = { navController.navigate(ScreenRoute.UserDashboard.route) },
                         onOpenEncyclopedia = { navController.navigate(ScreenRoute.Encyclopedia.route) },

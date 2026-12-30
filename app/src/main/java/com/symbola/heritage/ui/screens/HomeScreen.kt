@@ -166,7 +166,7 @@ fun HomeScreen(
                         exploredCount = uiState.exploredIds.size,
                         totalCount = HeritageRepository.allItems.size,
                         horizontalPadding = horizontalPadding,
-                        onSearchTap = { onOpenExplore(null, null) },
+                        onSearchTap = { onOpenSearchWithQuery("") },
                         onOpenDashboard = onOpenDashboard,
                         onCycleTheme = onCycleTheme
                     )
