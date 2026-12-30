@@ -1,0 +1,233 @@
+package com.symbola.heritage
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.Timeline
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.symbola.heritage.ui.screens.DetailScreen
+import com.symbola.heritage.ui.screens.ExploreScreen
+import com.symbola.heritage.ui.screens.HomeScreen
+import com.symbola.heritage.ui.screens.OnboardingScreen
+import com.symbola.heritage.ui.screens.QuizScreen
+import com.symbola.heritage.ui.screens.SavedScreen
+import com.symbola.heritage.ui.screens.TimelineScreen
+import com.symbola.heritage.ui.theme.SymbolaTheme
+import com.symbola.heritage.viewmodel.SymbolaViewModel
+
+private sealed class ScreenRoute(val route: String) {
+    data object Onboarding : ScreenRoute("onboarding")
+    data object Home : ScreenRoute("home")
+    data object Explore : ScreenRoute("explore")
+    data object Timeline : ScreenRoute("timeline")
+    data object Quiz : ScreenRoute("quiz")
+    data object Saved : ScreenRoute("saved")
+    data object Detail : ScreenRoute("detail/{itemId}") {
+        fun createRoute(itemId: String) = "detail/$itemId"
+    }
+}
+
+private data class BottomNavItem(
+    val route: String,
+    val label: String,
+    val icon: ImageVector
+)
+
+private val bottomNavItems = listOf(
+    BottomNavItem(ScreenRoute.Home.route, "Discover", Icons.Rounded.Home),
+    BottomNavItem(ScreenRoute.Explore.route, "Atlas", Icons.Rounded.Explore),
+    BottomNavItem(ScreenRoute.Timeline.route, "Timeline", Icons.Rounded.Timeline),
+    BottomNavItem(ScreenRoute.Quiz.route, "Quiz", Icons.Rounded.Quiz),
+    BottomNavItem(ScreenRoute.Saved.route, "Saved", Icons.Rounded.Bookmark)
+)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            SymbolaApp()
+        }
+    }
+}
+
+@Composable
+fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
+    val uiState by viewModel.uiState.collectAsState()
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    val showBottomBar = bottomNavItems.any { it.route == currentRoute }
+
+    val navigateToTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    val openDetail: (String) -> Unit = { itemId ->
+        navController.navigate(ScreenRoute.Detail.createRoute(itemId))
+    }
+
+    SymbolaTheme(themeMode = uiState.themeMode) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                if (showBottomBar) {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ) {
+                        bottomNavItems.forEach { navItem ->
+                            val selected = currentRoute == navItem.route
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { navigateToTab(navItem.route) },
+                                icon = {
+                                    Icon(
+                                        imageVector = navItem.icon,
+                                        contentDescription = navItem.label
+                                    )
+                                },
+                                label = { Text(navItem.label) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = if (uiState.onboardingDone)
+                    ScreenRoute.Home.route else ScreenRoute.Onboarding.route,
+                modifier = if (showBottomBar) Modifier.padding(innerPadding) else Modifier
+            ) {
+                composable(ScreenRoute.Onboarding.route) {
+                    OnboardingScreen(
+                        onFinish = {
+                            viewModel.completeOnboarding()
+                            navController.navigate(ScreenRoute.Home.route) {
+                                popUpTo(ScreenRoute.Onboarding.route) { inclusive = true }
+                            }
+                        }
+                    )
+                }
+
+                composable(ScreenRoute.Home.route) {
+                    HomeScreen(
+                        uiState = uiState,
+                        onItemClick = openDetail,
+                        onToggleBookmark = viewModel::toggleBookmark,
+                        onOpenExplore = { category, region ->
+                            viewModel.updateSearchQuery("")
+                            viewModel.selectCategory(category)
+                            viewModel.selectRegion(region)
+                            navigateToTab(ScreenRoute.Explore.route)
+                        },
+                        onOpenSearchWithQuery = { query ->
+                            viewModel.selectCategory(null)
+                            viewModel.selectRegion(null)
+                            viewModel.updateSearchQuery(query)
+                            navigateToTab(ScreenRoute.Explore.route)
+                        },
+                        onOpenQuiz = { navigateToTab(ScreenRoute.Quiz.route) },
+                        onOpenTimeline = { navigateToTab(ScreenRoute.Timeline.route) },
+                        onCycleTheme = viewModel::cycleThemeMode
+                    )
+                }
+
+                composable(ScreenRoute.Explore.route) {
+                    ExploreScreen(
+                        uiState = uiState,
+                        onQueryChange = viewModel::updateSearchQuery,
+                        onSelectCategory = viewModel::selectCategory,
+                        onSelectRegion = viewModel::selectRegion,
+                        onSetSortOrder = viewModel::setSortOrder,
+                        onResetFilters = viewModel::resetFilters,
+                        onItemClick = openDetail,
+                        onToggleBookmark = viewModel::toggleBookmark
+                    )
+                }
+
+                composable(ScreenRoute.Timeline.route) {
+                    TimelineScreen(onItemClick = openDetail)
+                }
+
+                composable(ScreenRoute.Quiz.route) {
+                    QuizScreen(
+                        uiState = uiState,
+                        onStartQuiz = viewModel::startQuiz,
+                        onSubmitAnswer = viewModel::submitQuizAnswer,
+                        onAdvance = viewModel::advanceQuiz,
+                        onExitQuiz = viewModel::exitQuiz,
+                        onItemClick = openDetail
+                    )
+                }
+
+                composable(ScreenRoute.Saved.route) {
+                    SavedScreen(
+                        uiState = uiState,
+                        onItemClick = openDetail,
+                        onToggleBookmark = viewModel::toggleBookmark,
+                        onSetThemeMode = viewModel::setThemeMode,
+                        onResetProgress = viewModel::resetAllProgress,
+                        onOpenExplore = { navigateToTab(ScreenRoute.Explore.route) }
+                    )
+                }
+
+                composable(
+                    route = ScreenRoute.Detail.route,
+                    arguments = listOf(navArgument("itemId") { type = NavType.StringType })
+                ) { entry ->
+                    val itemId = entry.arguments?.getString("itemId") ?: return@composable
+                    DetailScreen(
+                        itemId = itemId,
+                        isBookmarked = itemId in uiState.bookmarkedIds,
+                        onBack = { navController.popBackStack() },
+                        onToggleBookmark = { viewModel.toggleBookmark(itemId) },
+                        onMarkExplored = viewModel::markExplored,
+                        onNavigateToItem = openDetail
+                    )
+                }
+            }
+        }
+    }
+}

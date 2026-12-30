@@ -1,0 +1,314 @@
+package com.symbola.heritage.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import com.symbola.heritage.data.model.Category
+import com.symbola.heritage.data.model.HeritageItem
+import com.symbola.heritage.data.model.QuizMode
+import com.symbola.heritage.data.model.QuizQuestion
+import com.symbola.heritage.data.model.Region
+import com.symbola.heritage.data.model.SortOrder
+import com.symbola.heritage.data.model.ThemeMode
+import com.symbola.heritage.data.preferences.UserPreferences
+import com.symbola.heritage.data.repository.HeritageRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+data class QuizSessionState(
+    val mode: QuizMode = QuizMode.ALL,
+    val questions: List<QuizQuestion> = emptyList(),
+    val currentIndex: Int = 0,
+    val selectedOption: Int? = null,
+    val score: Int = 0,
+    val currentStreak: Int = 0,
+    val maxStreakInSession: Int = 0,
+    val isFinished: Boolean = false
+) {
+    val active: Boolean get() = questions.isNotEmpty()
+    val currentQuestion: QuizQuestion? get() = questions.getOrNull(currentIndex)
+    val percentScore: Int
+        get() = if (questions.isEmpty()) 0 else ((score * 100f) / questions.size).toInt()
+}
+
+data class SymbolaUiState(
+    val onboardingDone: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val symbolOfTheDay: HeritageItem = HeritageRepository.getSymbolOfTheDay(),
+    val searchQuery: String = "",
+    val selectedCategory: Category? = null,
+    val selectedRegion: Region? = null,
+    val sortOrder: SortOrder = SortOrder.ALPHABETICAL,
+    val filteredItems: List<HeritageItem> = HeritageRepository.allItems.sortedBy { it.title },
+    val bookmarkedIds: Set<String> = emptySet(),
+    val recentlyViewedIds: List<String> = emptyList(),
+    val exploredIds: Set<String> = emptySet(),
+    val bestQuizScorePercent: Int = 0,
+    val quizzesCompleted: Int = 0,
+    val bestStreak: Int = 0,
+    val unlockedBadgeIds: Set<String> = emptySet(),
+    val quizState: QuizSessionState = QuizSessionState()
+) {
+    val bookmarkedItems: List<HeritageItem>
+        get() = bookmarkedIds.mapNotNull { HeritageRepository.getItemById(it) }.sortedBy { it.title }
+
+    val recentlyViewedItems: List<HeritageItem>
+        get() = recentlyViewedIds.mapNotNull { HeritageRepository.getItemById(it) }
+}
+
+class SymbolaViewModel(application: Application) : AndroidViewModel(application) {
+    private val prefs = UserPreferences(application.applicationContext)
+
+    private val _uiState = MutableStateFlow(loadInitialState())
+    val uiState: StateFlow<SymbolaUiState> = _uiState.asStateFlow()
+
+    private fun loadInitialState(): SymbolaUiState {
+        val bookmarks = prefs.getBookmarkedIds()
+        val recent = prefs.getRecentlyViewedIds()
+        val explored = prefs.getExploredIds()
+        val bestScore = prefs.getBestQuizScore()
+        val quizCount = prefs.getQuizzesCompleted()
+        val bestStreak = prefs.getBestStreak()
+        return SymbolaUiState(
+            onboardingDone = prefs.isOnboardingDone(),
+            themeMode = prefs.getThemeMode(),
+            symbolOfTheDay = HeritageRepository.getSymbolOfTheDay(),
+            bookmarkedIds = bookmarks,
+            recentlyViewedIds = recent,
+            exploredIds = explored,
+            bestQuizScorePercent = bestScore,
+            quizzesCompleted = quizCount,
+            bestStreak = bestStreak,
+            unlockedBadgeIds = HeritageRepository.computeUnlockedBadges(
+                exploredIds = explored,
+                bookmarkedIds = bookmarks,
+                quizzesCompleted = quizCount,
+                bestQuizPercent = bestScore
+            )
+        )
+    }
+
+    fun completeOnboarding() {
+        prefs.setOnboardingDone(true)
+        _uiState.update { it.copy(onboardingDone = true) }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        prefs.setThemeMode(mode)
+        _uiState.update { it.copy(themeMode = mode) }
+    }
+
+    fun cycleThemeMode() {
+        val next = when (_uiState.value.themeMode) {
+            ThemeMode.SYSTEM -> ThemeMode.DARK
+            ThemeMode.DARK -> ThemeMode.LIGHT
+            ThemeMode.LIGHT -> ThemeMode.DARK
+        }
+        setThemeMode(next)
+    }
+
+    fun updateSearchQuery(query: String) {
+        _uiState.update { state ->
+            state.copy(
+                searchQuery = query,
+                filteredItems = HeritageRepository.filterItems(
+                    query = query,
+                    category = state.selectedCategory,
+                    region = state.selectedRegion,
+                    sortOrder = state.sortOrder
+                )
+            )
+        }
+    }
+
+    fun selectCategory(category: Category?) {
+        _uiState.update { state ->
+            state.copy(
+                selectedCategory = category,
+                filteredItems = HeritageRepository.filterItems(
+                    query = state.searchQuery,
+                    category = category,
+                    region = state.selectedRegion,
+                    sortOrder = state.sortOrder
+                )
+            )
+        }
+    }
+
+    fun selectRegion(region: Region?) {
+        _uiState.update { state ->
+            state.copy(
+                selectedRegion = region,
+                filteredItems = HeritageRepository.filterItems(
+                    query = state.searchQuery,
+                    category = state.selectedCategory,
+                    region = region,
+                    sortOrder = state.sortOrder
+                )
+            )
+        }
+    }
+
+    fun setSortOrder(order: SortOrder) {
+        _uiState.update { state ->
+            state.copy(
+                sortOrder = order,
+                filteredItems = HeritageRepository.filterItems(
+                    query = state.searchQuery,
+                    category = state.selectedCategory,
+                    region = state.selectedRegion,
+                    sortOrder = order
+                )
+            )
+        }
+    }
+
+    fun resetFilters() {
+        _uiState.update { state ->
+            state.copy(
+                searchQuery = "",
+                selectedCategory = null,
+                selectedRegion = null,
+                sortOrder = SortOrder.ALPHABETICAL,
+                filteredItems = HeritageRepository.filterItems("", null, null, SortOrder.ALPHABETICAL)
+            )
+        }
+    }
+
+    fun toggleBookmark(itemId: String) {
+        _uiState.update { state ->
+            val updated = state.bookmarkedIds.toMutableSet().apply {
+                if (!add(itemId)) remove(itemId)
+            }.toSet()
+            prefs.setBookmarkedIds(updated)
+            state.copy(
+                bookmarkedIds = updated,
+                unlockedBadgeIds = HeritageRepository.computeUnlockedBadges(
+                    exploredIds = state.exploredIds,
+                    bookmarkedIds = updated,
+                    quizzesCompleted = state.quizzesCompleted,
+                    bestQuizPercent = state.bestQuizScorePercent
+                )
+            )
+        }
+    }
+
+    fun markExplored(itemId: String) {
+        _uiState.update { state ->
+            val updatedExplored = state.exploredIds + itemId
+            val updatedRecent = (listOf(itemId) + state.recentlyViewedIds.filterNot { it == itemId }).take(14)
+            prefs.setExploredIds(updatedExplored)
+            prefs.setRecentlyViewedIds(updatedRecent)
+            state.copy(
+                exploredIds = updatedExplored,
+                recentlyViewedIds = updatedRecent,
+                unlockedBadgeIds = HeritageRepository.computeUnlockedBadges(
+                    exploredIds = updatedExplored,
+                    bookmarkedIds = state.bookmarkedIds,
+                    quizzesCompleted = state.quizzesCompleted,
+                    bestQuizPercent = state.bestQuizScorePercent
+                )
+            )
+        }
+    }
+
+    fun startQuiz(mode: QuizMode) {
+        val sessionQuestions = HeritageRepository.buildQuizSession(mode = mode, size = 8)
+        _uiState.update {
+            it.copy(
+                quizState = QuizSessionState(
+                    mode = mode,
+                    questions = sessionQuestions,
+                    currentIndex = 0,
+                    selectedOption = null,
+                    score = 0,
+                    currentStreak = 0,
+                    maxStreakInSession = 0,
+                    isFinished = false
+                )
+            )
+        }
+    }
+
+    fun submitQuizAnswer(optionIndex: Int) {
+        _uiState.update { state ->
+            val quiz = state.quizState
+            val question = quiz.currentQuestion ?: return@update state
+            if (quiz.selectedOption != null || quiz.isFinished) return@update state
+
+            val isCorrect = optionIndex == question.correctIndex
+            val newStreak = if (isCorrect) quiz.currentStreak + 1 else 0
+            val maxStreak = maxOf(quiz.maxStreakInSession, newStreak)
+            val newScore = if (isCorrect) quiz.score + 1 else quiz.score
+
+            state.copy(
+                quizState = quiz.copy(
+                    selectedOption = optionIndex,
+                    score = newScore,
+                    currentStreak = newStreak,
+                    maxStreakInSession = maxStreak
+                )
+            )
+        }
+    }
+
+    fun advanceQuiz() {
+        _uiState.update { state ->
+            val quiz = state.quizState
+            if (quiz.selectedOption == null) return@update state
+
+            val nextIndex = quiz.currentIndex + 1
+            if (nextIndex < quiz.questions.size) {
+                state.copy(
+                    quizState = quiz.copy(
+                        currentIndex = nextIndex,
+                        selectedOption = null
+                    )
+                )
+            } else {
+                val finishedQuiz = quiz.copy(isFinished = true)
+                val percent = finishedQuiz.percentScore
+                val newBestScore = maxOf(state.bestQuizScorePercent, percent)
+                val newQuizzesCount = state.quizzesCompleted + 1
+                val newBestStreak = maxOf(state.bestStreak, finishedQuiz.maxStreakInSession)
+                prefs.setBestQuizScore(newBestScore)
+                prefs.setQuizzesCompleted(newQuizzesCount)
+                prefs.setBestStreak(newBestStreak)
+
+                state.copy(
+                    quizState = finishedQuiz,
+                    bestQuizScorePercent = newBestScore,
+                    quizzesCompleted = newQuizzesCount,
+                    bestStreak = newBestStreak,
+                    unlockedBadgeIds = HeritageRepository.computeUnlockedBadges(
+                        exploredIds = state.exploredIds,
+                        bookmarkedIds = state.bookmarkedIds,
+                        quizzesCompleted = newQuizzesCount,
+                        bestQuizPercent = newBestScore
+                    )
+                )
+            }
+        }
+    }
+
+    fun exitQuiz() {
+        _uiState.update { it.copy(quizState = QuizSessionState()) }
+    }
+
+    fun resetAllProgress() {
+        prefs.clearProgress()
+        _uiState.update { state ->
+            state.copy(
+                bookmarkedIds = emptySet(),
+                recentlyViewedIds = emptyList(),
+                exploredIds = emptySet(),
+                bestQuizScorePercent = 0,
+                quizzesCompleted = 0,
+                bestStreak = 0,
+                unlockedBadgeIds = emptySet(),
+                quizState = QuizSessionState()
+            )
+        }
+    }
+}

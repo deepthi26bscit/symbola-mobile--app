@@ -1,0 +1,115 @@
+package com.symbola.heritage
+
+import com.symbola.heritage.data.model.Category
+import com.symbola.heritage.data.model.QuizMode
+import com.symbola.heritage.data.model.Region
+import com.symbola.heritage.data.model.SortOrder
+import com.symbola.heritage.data.repository.HeritageRepository
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.util.Calendar
+
+class HeritageRepositoryTest {
+
+    @Test
+    fun allItemsHaveUniqueIdsAndRichContent() {
+        val ids = HeritageRepository.allItems.map { it.id }
+        assertEquals("Duplicate IDs found in HeritageRepository", ids.size, ids.toSet().size)
+        assertTrue("Expected at least 40 cultural items", HeritageRepository.allItems.size >= 40)
+
+        HeritageRepository.allItems.forEach { item ->
+            assertTrue("${item.id} title blank", item.title.isNotBlank())
+            assertTrue("${item.id} coreMeaning blank", item.coreMeaning.isNotBlank())
+            assertTrue("${item.id} funFacts empty", item.funFacts.isNotEmpty())
+            assertTrue("${item.id} colorSymbolism empty", item.colorSymbolism.isNotEmpty())
+        }
+    }
+
+    @Test
+    fun allRelatedReferencesResolve() {
+        HeritageRepository.allItems.forEach { item ->
+            item.relatedIds.forEach { relatedId ->
+                assertNotNull(
+                    "Item ${item.id} references missing relatedId '$relatedId'",
+                    HeritageRepository.getItemById(relatedId)
+                )
+            }
+        }
+    }
+
+    @Test
+    fun allTimelineMilestonesReferenceValidItems() {
+        HeritageRepository.timeline.forEach { milestone ->
+            assertNotNull(
+                "Timeline milestone ${milestone.id} references missing item '${milestone.relatedItemId}'",
+                HeritageRepository.getItemById(milestone.relatedItemId)
+            )
+        }
+    }
+
+    @Test
+    fun quizQuestionsHaveValidOptionsAndAnswers() {
+        HeritageRepository.allQuizQuestions.forEach { q ->
+            assertEquals("Question ${q.id} should have 4 options", 4, q.options.size)
+            assertTrue(
+                "Question ${q.id} correctIndex out of range",
+                q.correctIndex in q.options.indices
+            )
+            assertTrue("Question ${q.id} explanation blank", q.explanation.isNotBlank())
+            q.visualItemId?.let { vid ->
+                assertNotNull(
+                    "Question ${q.id} references missing visual item '$vid'",
+                    HeritageRepository.getItemById(vid)
+                )
+            }
+        }
+    }
+
+    @Test
+    fun filteringAndSortingWorkCorrectly() {
+        val egyptResults = HeritageRepository.filterItems("egypt", null, null, SortOrder.ALPHABETICAL)
+        assertTrue(egyptResults.any { it.id == "ankh" })
+
+        val symbolResults = HeritageRepository.filterItems("", Category.SYMBOL, null, SortOrder.OLDEST)
+        assertTrue(symbolResults.all { it.category == Category.SYMBOL })
+        assertEquals("ankh", symbolResults.first().id)
+
+        val oceania = HeritageRepository.filterItems("", null, Region.OCEANIA, SortOrder.ALPHABETICAL)
+        assertTrue(oceania.any { it.id == "koru" })
+    }
+
+    @Test
+    fun symbolOfTheDayIsDeterministic() {
+        val cal = Calendar.getInstance().apply { set(Calendar.DAY_OF_YEAR, 10) }
+        val first = HeritageRepository.getSymbolOfTheDay(cal)
+        val second = HeritageRepository.getSymbolOfTheDay(cal)
+        assertEquals(first.id, second.id)
+    }
+
+    @Test
+    fun buildQuizSessionRespectsRequestedMode() {
+        val session = HeritageRepository.buildQuizSession(QuizMode.SYMBOLS, size = 5)
+        assertTrue(session.isNotEmpty())
+        assertTrue(session.all { it.mode == QuizMode.SYMBOLS })
+    }
+
+    @Test
+    fun badgesUnlockAsExpected() {
+        val allRegionIds = Region.entries.map { region ->
+            HeritageRepository.allItems.first { it.region == region }.id
+        }.toSet()
+        val unlocked = HeritageRepository.computeUnlockedBadges(
+            exploredIds = allRegionIds,
+            bookmarkedIds = HeritageRepository.allItems.take(5).map { it.id }.toSet(),
+            quizzesCompleted = 2,
+            bestQuizPercent = 88
+        )
+        assertTrue("first_discovery" in unlocked)
+        assertTrue("curious_traveler" in unlocked)
+        assertTrue("collector" in unlocked)
+        assertTrue("quiz_novice" in unlocked)
+        assertTrue("quiz_master" in unlocked)
+    }
+}
