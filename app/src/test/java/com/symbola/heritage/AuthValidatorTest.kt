@@ -35,6 +35,27 @@ class AuthValidatorTest {
     }
 
     @Test
+    fun mobileNumberValidationAndNormalizationWork() {
+        assertNull(AuthValidator.validateMobileNumber("9876543210"))
+        assertNull(AuthValidator.validateMobileNumber("+91 98765 43210"))
+        assertNull(AuthValidator.validateMobileNumber("+1 (555) 123-4567"))
+        assertNotNull(AuthValidator.validateMobileNumber(""))
+        assertNotNull(AuthValidator.validateMobileNumber("12345"))
+        assertNotNull(AuthValidator.validateMobileNumber("98765abcde"))
+        assertNotNull(AuthValidator.validateMobileNumber("1234567890123456"))
+
+        assertEquals("+919876543210", AuthValidator.normalizeMobileNumber("+91 98765-43210"))
+        assertEquals("9876543210", AuthValidator.normalizeMobileNumber("98765 43210"))
+    }
+
+    @Test
+    fun confirmPasswordValidationWorks() {
+        assertNull(AuthValidator.validateConfirmPassword("heritage123", "heritage123"))
+        assertNotNull(AuthValidator.validateConfirmPassword("heritage123", ""))
+        assertNotNull(AuthValidator.validateConfirmPassword("heritage123", "heritage124"))
+    }
+
+    @Test
     fun saltedPasswordHashingIsDeterministicAndUniquePerSalt() {
         val saltA = AuthValidator.generateSalt()
         val saltB = AuthValidator.generateSalt()

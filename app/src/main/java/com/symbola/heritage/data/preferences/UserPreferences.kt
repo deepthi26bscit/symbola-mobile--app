@@ -49,12 +49,20 @@ class UserPreferences(context: Context) {
     fun isSignedIn(): Boolean = prefs.getBoolean(KEY_SIGNED_IN, false)
     fun getUserEmail(): String = prefs.getString(KEY_USER_EMAIL, "") ?: ""
     fun getUserDisplayName(): String = prefs.getString(KEY_USER_NAME, "") ?: ""
+    fun getUserMobile(): String = prefs.getString(KEY_USER_MOBILE, "") ?: ""
     fun getRememberMe(): Boolean = prefs.getBoolean(KEY_REMEMBER_ME, true)
 
-    fun saveAccountCredentials(name: String, email: String, salt: String, passwordHash: String) {
+    fun saveAccountCredentials(
+        name: String,
+        email: String,
+        mobile: String,
+        salt: String,
+        passwordHash: String
+    ) {
         prefs.edit()
             .putString(KEY_REG_NAME, name.trim())
             .putString(KEY_REG_EMAIL, email.trim().lowercase())
+            .putString(KEY_REG_MOBILE, mobile.trim())
             .putString(KEY_REG_SALT, salt)
             .putString(KEY_REG_HASH, passwordHash)
             .apply()
@@ -62,14 +70,16 @@ class UserPreferences(context: Context) {
 
     fun getRegisteredEmail(): String = prefs.getString(KEY_REG_EMAIL, "") ?: ""
     fun getRegisteredName(): String = prefs.getString(KEY_REG_NAME, "") ?: ""
+    fun getRegisteredMobile(): String = prefs.getString(KEY_REG_MOBILE, "") ?: ""
     fun getRegisteredSalt(): String = prefs.getString(KEY_REG_SALT, "") ?: ""
     fun getRegisteredHash(): String = prefs.getString(KEY_REG_HASH, "") ?: ""
 
-    fun setSignedInSession(name: String, email: String, rememberMe: Boolean) {
+    fun setSignedInSession(name: String, email: String, mobile: String, rememberMe: Boolean) {
         prefs.edit()
             .putBoolean(KEY_SIGNED_IN, true)
             .putString(KEY_USER_NAME, name.trim())
             .putString(KEY_USER_EMAIL, email.trim().lowercase())
+            .putString(KEY_USER_MOBILE, mobile.trim())
             .putBoolean(KEY_REMEMBER_ME, rememberMe)
             .apply()
     }
@@ -86,18 +96,21 @@ class UserPreferences(context: Context) {
         val keepSignedIn = isSignedIn()
         val keepEmail = getUserEmail()
         val keepName = getUserDisplayName()
+        val keepMobile = getUserMobile()
+        val keepRememberMe = getRememberMe()
         val keepRegEmail = getRegisteredEmail()
         val keepRegName = getRegisteredName()
+        val keepRegMobile = getRegisteredMobile()
         val keepRegSalt = getRegisteredSalt()
         val keepRegHash = getRegisteredHash()
         prefs.edit().clear().apply()
         setOnboardingDone(keepOnboarding)
         setThemeMode(keepTheme)
         if (keepRegEmail.isNotEmpty()) {
-            saveAccountCredentials(keepRegName, keepRegEmail, keepRegSalt, keepRegHash)
+            saveAccountCredentials(keepRegName, keepRegEmail, keepRegMobile, keepRegSalt, keepRegHash)
         }
         if (keepSignedIn) {
-            setSignedInSession(keepName, keepEmail, getRememberMe())
+            setSignedInSession(keepName, keepEmail, keepMobile, keepRememberMe)
         }
     }
 
@@ -114,9 +127,11 @@ class UserPreferences(context: Context) {
         private const val KEY_SIGNED_IN = "auth_signed_in"
         private const val KEY_USER_EMAIL = "auth_user_email"
         private const val KEY_USER_NAME = "auth_user_name"
+        private const val KEY_USER_MOBILE = "auth_user_mobile"
         private const val KEY_REMEMBER_ME = "auth_remember_me"
         private const val KEY_REG_NAME = "auth_reg_name"
         private const val KEY_REG_EMAIL = "auth_reg_email"
+        private const val KEY_REG_MOBILE = "auth_reg_mobile"
         private const val KEY_REG_SALT = "auth_reg_salt"
         private const val KEY_REG_HASH = "auth_reg_hash"
     }

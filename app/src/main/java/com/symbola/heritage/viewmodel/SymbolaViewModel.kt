@@ -38,6 +38,7 @@ data class SymbolaUiState(
     val isSignedIn: Boolean = false,
     val userEmail: String = "",
     val userDisplayName: String = "",
+    val userMobile: String = "",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val symbolOfTheDay: HeritageItem = HeritageRepository.getSymbolOfTheDay(),
     val searchQuery: String = "",
@@ -79,6 +80,7 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
             isSignedIn = prefs.isSignedIn(),
             userEmail = prefs.getUserEmail(),
             userDisplayName = prefs.getUserDisplayName(),
+            userMobile = prefs.getUserMobile(),
             themeMode = prefs.getThemeMode(),
             symbolOfTheDay = HeritageRepository.getSymbolOfTheDay(),
             bookmarkedIds = bookmarks,
@@ -104,23 +106,29 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
     fun createAccount(
         name: String,
         email: String,
+        mobileNumber: String,
         password: String,
+        confirmPassword: String,
         rememberMe: Boolean
     ): String? {
         AuthValidator.validateDisplayName(name)?.let { return it }
         AuthValidator.validateEmail(email)?.let { return it }
+        AuthValidator.validateMobileNumber(mobileNumber)?.let { return it }
         AuthValidator.validatePassword(password)?.let { return it }
+        AuthValidator.validateConfirmPassword(password, confirmPassword)?.let { return it }
 
         val normalizedEmail = email.trim().lowercase()
+        val normalizedMobile = AuthValidator.normalizeMobileNumber(mobileNumber)
         val salt = AuthValidator.generateSalt()
         val hash = AuthValidator.hashPassword(password, salt)
-        prefs.saveAccountCredentials(name, normalizedEmail, salt, hash)
-        prefs.setSignedInSession(name, normalizedEmail, rememberMe)
+        prefs.saveAccountCredentials(name, normalizedEmail, normalizedMobile, salt, hash)
+        prefs.setSignedInSession(name, normalizedEmail, normalizedMobile, rememberMe)
         _uiState.update {
             it.copy(
                 isSignedIn = true,
                 userDisplayName = name.trim(),
-                userEmail = normalizedEmail
+                userEmail = normalizedEmail,
+                userMobile = normalizedMobile
             )
         }
         return null
@@ -137,7 +145,7 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         val normalizedEmail = email.trim().lowercase()
         val regEmail = prefs.getRegisteredEmail()
         if (regEmail.isEmpty()) {
-            return "No account found yet on this device. Switch to Create Account or continue as Guest."
+            return "No account found yet on this device. Tap Sign Up to create an account or continue as Guest."
         }
         if (normalizedEmail != regEmail) {
             return "Email does not match the registered account on this device."
@@ -150,12 +158,14 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         }
 
         val name = prefs.getRegisteredName().ifBlank { normalizedEmail.substringBefore("@") }
-        prefs.setSignedInSession(name, normalizedEmail, rememberMe)
+        val mobile = prefs.getRegisteredMobile()
+        prefs.setSignedInSession(name, normalizedEmail, mobile, rememberMe)
         _uiState.update {
             it.copy(
                 isSignedIn = true,
                 userDisplayName = name,
-                userEmail = normalizedEmail
+                userEmail = normalizedEmail,
+                userMobile = mobile
             )
         }
         return null
@@ -172,7 +182,13 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         }
         val newSalt = AuthValidator.generateSalt()
         val newHash = AuthValidator.hashPassword(newPassword, newSalt)
-        prefs.saveAccountCredentials(prefs.getRegisteredName(), normalizedEmail, newSalt, newHash)
+        prefs.saveAccountCredentials(
+            prefs.getRegisteredName(),
+            normalizedEmail,
+            prefs.getRegisteredMobile(),
+            newSalt,
+            newHash
+        )
         return null
     }
 

@@ -134,7 +134,12 @@ fun SavedScreen(
                         )
                         Text(
                             text = if (uiState.isSignedIn && uiState.userEmail.isNotBlank())
-                                uiState.userEmail
+                                buildString {
+                                    append(uiState.userEmail)
+                                    if (uiState.userMobile.isNotBlank()) {
+                                        append("\n${uiState.userMobile}")
+                                    }
+                                }
                             else "Sign in to personalize your vault",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant

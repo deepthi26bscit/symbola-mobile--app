@@ -1,6 +1,5 @@
 package com.symbola.heritage.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,7 +29,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -81,7 +79,7 @@ fun LoginScreen(
     initialEmail: String = "",
     onBack: () -> Unit,
     onSignIn: (email: String, password: String, rememberMe: Boolean) -> String?,
-    onCreateAccount: (name: String, email: String, password: String, rememberMe: Boolean) -> String?,
+    onNavigateToRegister: () -> Unit,
     onResetPassword: (email: String, newPassword: String) -> String?,
     onContinueAsGuest: () -> Unit
 ) {
@@ -90,14 +88,11 @@ fun LoginScreen(
         HeritageRepository.getItemById("lotus") ?: HeritageRepository.allItems.first()
     }
 
-    var isSignUpMode by remember { mutableStateOf(false) }
-    var fullName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf(initialEmail) }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var rememberMe by remember { mutableStateOf(true) }
 
-    var nameError by remember { mutableStateOf<String?>(null) }
     var emailError by remember { mutableStateOf<String?>(null) }
     var passwordError by remember { mutableStateOf<String?>(null) }
     var formError by remember { mutableStateOf<String?>(null) }
@@ -107,16 +102,11 @@ fun LoginScreen(
     val submit: () -> Unit = {
         focusManager.clearFocus()
         formError = null
-        nameError = if (isSignUpMode) AuthValidator.validateDisplayName(fullName) else null
         emailError = AuthValidator.validateEmail(email)
         passwordError = AuthValidator.validatePassword(password)
 
-        if (nameError == null && emailError == null && passwordError == null) {
-            formError = if (isSignUpMode) {
-                onCreateAccount(fullName, email, password, rememberMe)
-            } else {
-                onSignIn(email, password, rememberMe)
-            }
+        if (emailError == null && passwordError == null) {
+            formError = onSignIn(email, password, rememberMe)
         }
     }
 
@@ -226,7 +216,7 @@ fun LoginScreen(
                             .padding(horizontal = 22.dp, vertical = 24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        // Sign In / Create Account switch
+                        // Sign In / Sign Up navigation switch
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -236,21 +226,14 @@ fun LoginScreen(
                         ) {
                             AuthModeTab(
                                 label = "Sign In",
-                                selected = !isSignUpMode,
-                                onClick = {
-                                    isSignUpMode = false
-                                    formError = null
-                                    nameError = null
-                                },
+                                selected = true,
+                                onClick = { },
                                 modifier = Modifier.weight(1f)
                             )
                             AuthModeTab(
-                                label = "Create Account",
-                                selected = isSignUpMode,
-                                onClick = {
-                                    isSignUpMode = true
-                                    formError = null
-                                },
+                                label = "Sign Up",
+                                selected = false,
+                                onClick = onNavigateToRegister,
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -258,52 +241,20 @@ fun LoginScreen(
                         Spacer(modifier = Modifier.height(20.dp))
 
                         Text(
-                            text = if (isSignUpMode) "Begin Your Heritage Vault" else "Welcome Back, Explorer",
+                            text = "Welcome Back, Explorer",
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = if (isSignUpMode)
-                                "Create a local profile to personalize your cultural journey."
-                            else
-                                "Sign in with your email and password to access your vault.",
+                            text = "Sign in with your email and password to access your vault.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
 
                         Spacer(modifier = Modifier.height(20.dp))
-
-                        AnimatedVisibility(visible = isSignUpMode) {
-                            Column {
-                                OutlinedTextField(
-                                    value = fullName,
-                                    onValueChange = {
-                                        fullName = it
-                                        nameError = null
-                                        formError = null
-                                    },
-                                    label = { Text("Full Name") },
-                                    placeholder = { Text("e.g., Deepthi A.") },
-                                    leadingIcon = {
-                                        Icon(Icons.Rounded.Person, contentDescription = null)
-                                    },
-                                    isError = nameError != null,
-                                    supportingText = nameError?.let { msg -> { Text(msg) } },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                                    keyboardActions = KeyboardActions(
-                                        onNext = { focusManager.moveFocus(FocusDirection.Down) }
-                                    ),
-                                    shape = RoundedCornerShape(16.dp),
-                                    colors = authFieldColors(),
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                Spacer(modifier = Modifier.height(10.dp))
-                            }
-                        }
 
                         // Email field
                         OutlinedTextField(
@@ -399,15 +350,13 @@ fun LoginScreen(
                                 )
                             }
 
-                            if (!isSignUpMode) {
-                                TextButton(onClick = { showForgotDialog = true }) {
-                                    Text(
-                                        text = "Forgot Password?",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                }
+                            TextButton(onClick = { showForgotDialog = true }) {
+                                Text(
+                                    text = "Forgot Password?",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
                             }
                         }
 
@@ -441,10 +390,31 @@ fun LoginScreen(
                             )
                         ) {
                             Text(
-                                text = if (isSignUpMode) "Create Account" else "Sign In",
+                                text = "Sign In",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold
                             )
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = "New to Symbola?",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            TextButton(onClick = onNavigateToRegister) {
+                                Text(
+                                    text = "Create Account",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
