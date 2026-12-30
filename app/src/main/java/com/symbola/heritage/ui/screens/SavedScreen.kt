@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.LocalLibrary
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.TempleHindu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -72,6 +73,7 @@ fun SavedScreen(
     onOpenExplore: () -> Unit,
     onOpenDashboard: () -> Unit,
     onOpenEncyclopedia: () -> Unit,
+    onOpenTamilNadu: () -> Unit,
     onOpenLogin: () -> Unit,
     onOpenAdminPortal: () -> Unit,
     onSignOut: () -> Unit
@@ -316,6 +318,12 @@ fun SavedScreen(
                     }
                 }
 
+                SettingsRow(
+                    icon = Icons.Rounded.TempleHindu,
+                    title = "Tamil Nadu Heritage",
+                    subtitle = "${HeritageRepository.getTamilNaduItems().size} temples, festivals, arts, architecture & symbols",
+                    onClick = onOpenTamilNadu
+                )
                 SettingsRow(
                     icon = Icons.AutoMirrored.Rounded.MenuBook,
                     title = "Cultural Symbols Encyclopedia",

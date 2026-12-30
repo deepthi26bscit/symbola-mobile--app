@@ -173,4 +173,34 @@ class HeritageRepositoryTest {
         assertEquals(Category.SYMBOL, prev.category)
         assertEquals(Category.SYMBOL, next.category)
     }
+
+    @Test
+    fun tamilNaduHeritageCoversAllFivePillars() {
+        HeritageRepository.TamilNaduPillar.entries.forEach { pillar ->
+            val items = HeritageRepository.getTamilNaduItems(pillar)
+            assertTrue(
+                "Tamil Nadu pillar ${pillar.label} should not be empty",
+                items.isNotEmpty()
+            )
+        }
+        val temples = HeritageRepository.getTamilNaduItems(HeritageRepository.TamilNaduPillar.TEMPLES)
+        assertTrue(temples.any { it.id == "brihadeeswarar" })
+        assertTrue(temples.any { it.id == "meenakshi_temple" })
+
+        val festivals = HeritageRepository.getTamilNaduItems(HeritageRepository.TamilNaduPillar.FESTIVALS)
+        assertTrue(festivals.any { it.id == "pongal" })
+        assertTrue(festivals.any { it.id == "chithirai" })
+
+        val arts = HeritageRepository.getTamilNaduItems(HeritageRepository.TamilNaduPillar.ARTS)
+        assertTrue(arts.any { it.id == "tanjore_paint" })
+        assertTrue(arts.any { it.id == "kancheevaram" })
+
+        val arch = HeritageRepository.getTamilNaduItems(HeritageRepository.TamilNaduPillar.ARCHITECTURE)
+        assertTrue(arch.any { it.id == "mahabalipuram" })
+        assertTrue(arch.any { it.id == "chettinad" })
+
+        val symbols = HeritageRepository.getTamilNaduItems(HeritageRepository.TamilNaduPillar.SYMBOLS)
+        assertTrue(symbols.any { it.id == "annapakshi" })
+        assertTrue(symbols.any { it.id == "vilakku" })
+    }
 }

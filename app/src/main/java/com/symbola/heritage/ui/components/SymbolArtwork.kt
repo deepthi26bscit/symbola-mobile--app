@@ -139,6 +139,17 @@ fun HeritageArtworkMedallion(
                 "kaveinga_star" -> drawCompassStar(c, r * 0.84f)
                 "quetzal_feather" -> drawQuetzalPlume(c, r * 0.84f)
 
+                // Tamil Nadu Heritage (Temples, Festivals, Traditional Arts, Architecture & Symbols)
+                "brihadeeswarar" -> drawCholaVimana(c, r * 0.86f)
+                "meenakshi_temple" -> drawMaduraiGopuram(c, r * 0.86f)
+                "pongal" -> drawPongalPot(c, r * 0.84f)
+                "chithirai" -> drawTempleChariot(c, r * 0.84f)
+                "tanjore_paint" -> drawTanjoreArch(c, r * 0.84f)
+                "kancheevaram" -> drawKanjeevaramZari(c, r * 0.80f)
+                "mahabalipuram" -> drawShoreTemple(c, r * 0.86f)
+                "chettinad" -> drawAthangudiTile(c, r * 0.80f)
+                "annapakshi" -> drawAnnapakshi(c, r * 0.84f)
+
                 // Traditions
                 "diwali" -> drawDiyaLamp(c, r * 0.85f)
                 "hanami" -> drawSakura(c, r * 0.82f)
@@ -1288,4 +1299,228 @@ private fun DrawScope.drawQuetzalPlume(c: Offset, r: Float) {
     }
     drawCircle(crimson, radius = r * 0.16f, center = Offset(c.x, c.y + r * 0.34f))
     drawCircle(gold, radius = r * 0.08f, center = Offset(c.x, c.y + r * 0.34f))
+}
+
+// --- Tamil Nadu Heritage Bespoke Vector Artwork ---
+
+private fun DrawScope.drawCholaVimana(c: Offset, r: Float) {
+    val granite = Color(0xFFC49B66)
+    val shadow = Color(0xFF8C6239)
+    val gold = Color(0xFFE5B959)
+    // Stepped monumental pyramidal Chola Vimana
+    val tiers = listOf(0.84f to 0.56f, 0.70f to 0.36f, 0.56f to 0.16f, 0.42f to -0.04f, 0.30f to -0.22f)
+    tiers.forEachIndexed { idx, (widthFactor, yOffset) ->
+        val w = r * widthFactor * 1.45f
+        val h = r * 0.21f
+        drawRoundRect(
+            color = if (idx % 2 == 0) granite else shadow,
+            topLeft = Offset(c.x - w / 2, c.y + r * yOffset),
+            size = Size(w, h),
+            cornerRadius = CornerRadius(r * 0.03f)
+        )
+        drawLine(gold.copy(alpha = 0.65f), Offset(c.x - w / 2, c.y + r * yOffset), Offset(c.x + w / 2, c.y + r * yOffset), strokeWidth = r * 0.025f)
+    }
+    // Massive octagonal cupola (shikharam) & golden kalasam spire
+    drawOval(granite, Offset(c.x - r * 0.28f, c.y - r * 0.46f), Size(r * 0.56f, r * 0.28f))
+    drawLine(gold, Offset(c.x, c.y - r * 0.46f), Offset(c.x, c.y - r * 0.78f), strokeWidth = r * 0.08f, cap = StrokeCap.Round)
+    drawCircle(gold, radius = r * 0.09f, center = Offset(c.x, c.y - r * 0.62f))
+    // Sanctuary doorway
+    drawRoundRect(Color(0xFF231814), Offset(c.x - r * 0.12f, c.y + r * 0.56f), Size(r * 0.24f, r * 0.22f), CornerRadius(r * 0.04f))
+}
+
+private fun DrawScope.drawMaduraiGopuram(c: Offset, r: Float) {
+    val tierColors = listOf(Color(0xFFA63458), Color(0xFF1F7A82), Color(0xFFE59528), Color(0xFF3E7D44), Color(0xFF9E3E2A))
+    val gold = Color(0xFFE5B959)
+    for (i in 0 until 5) {
+        val w = r * (1.36f - i * 0.19f)
+        val h = r * 0.21f
+        val y = c.y + r * (0.52f - i * 0.23f)
+        drawRoundRect(tierColors[i], Offset(c.x - w / 2, y), Size(w, h), CornerRadius(r * 0.03f))
+        // Miniature painted sculpture accents
+        val dots = 5 - (i / 2)
+        for (d in 0 until dots) {
+            val dx = if (dots == 1) 0f else (d.toFloat() / (dots - 1) - 0.5f) * w * 0.70f
+            drawCircle(gold, radius = r * 0.032f, center = Offset(c.x + dx, y + h / 2))
+        }
+    }
+    // Barrel-vaulted top & row of golden kalasams
+    drawOval(gold, Offset(c.x - r * 0.30f, c.y - r * 0.62f), Size(r * 0.60f, r * 0.18f))
+    for (dx in listOf(-0.18f, 0f, 0.18f)) {
+        drawLine(gold, Offset(c.x + r * dx, c.y - r * 0.62f), Offset(c.x + r * dx, c.y - r * 0.78f), strokeWidth = r * 0.055f, cap = StrokeCap.Round)
+    }
+    // Gateway portal
+    drawRoundRect(Color(0xFF1E1714), Offset(c.x - r * 0.14f, c.y + r * 0.54f), Size(r * 0.28f, r * 0.22f), CornerRadius(r * 0.04f))
+}
+
+private fun DrawScope.drawPongalPot(c: Offset, r: Float) {
+    val clay = Color(0xFFC45B32)
+    val gold = Color(0xFFE5B34A)
+    val foam = Color(0xFFFAF4EA)
+    val cane = Color(0xFF4A9454)
+    val sun = Color(0xFFF2B649)
+    // Rising radiant sun behind pot
+    drawCircle(sun.copy(alpha = 0.28f), radius = r * 0.56f, center = Offset(c.x, c.y - r * 0.32f))
+    drawCircle(sun, radius = r * 0.24f, center = Offset(c.x, c.y - r * 0.44f))
+    // Twin sugarcane stalks
+    drawLine(cane, Offset(c.x - r * 0.68f, c.y - r * 0.70f), Offset(c.x - r * 0.30f, c.y + r * 0.68f), strokeWidth = r * 0.09f, cap = StrokeCap.Round)
+    drawLine(cane, Offset(c.x + r * 0.68f, c.y - r * 0.70f), Offset(c.x + r * 0.30f, c.y + r * 0.68f), strokeWidth = r * 0.09f, cap = StrokeCap.Round)
+    // Terracotta pot belly
+    drawCircle(clay, radius = r * 0.48f, center = Offset(c.x, c.y + r * 0.28f))
+    drawRoundRect(clay, Offset(c.x - r * 0.34f, c.y - r * 0.18f), Size(r * 0.68f, r * 0.24f), CornerRadius(r * 0.08f))
+    // Overflowing white sweet rice milk foam
+    drawCircle(foam, radius = r * 0.18f, center = Offset(c.x - r * 0.14f, c.y - r * 0.14f))
+    drawCircle(foam, radius = r * 0.16f, center = Offset(c.x + r * 0.14f, c.y - r * 0.14f))
+    drawCircle(foam, radius = r * 0.20f, center = Offset(c.x, c.y - r * 0.18f))
+    drawLine(foam, Offset(c.x + r * 0.22f, c.y - r * 0.10f), Offset(c.x + r * 0.32f, c.y + r * 0.22f), strokeWidth = r * 0.09f, cap = StrokeCap.Round)
+    // Decorative turmeric stripe band
+    drawLine(gold, Offset(c.x - r * 0.40f, c.y + r * 0.28f), Offset(c.x + r * 0.40f, c.y + r * 0.28f), strokeWidth = r * 0.055f, cap = StrokeCap.Round)
+}
+
+private fun DrawScope.drawTempleChariot(c: Offset, r: Float) {
+    val red = Color(0xFFC43B32)
+    val gold = Color(0xFFE5B959)
+    val wood = Color(0xFF70462C)
+    // Massive wooden wheels
+    for (dx in listOf(-0.38f, 0.38f)) {
+        drawCircle(wood, radius = r * 0.22f, center = Offset(c.x + r * dx, c.y + r * 0.50f), style = Stroke(r * 0.08f))
+        drawCircle(gold, radius = r * 0.06f, center = Offset(c.x + r * dx, c.y + r * 0.50f))
+    }
+    // Tiered decorated silk chariot canopy
+    drawRoundRect(gold, Offset(c.x - r * 0.56f, c.y + r * 0.26f), Size(r * 1.12f, r * 0.20f), CornerRadius(r * 0.05f))
+    val canopy = Path().apply {
+        moveTo(c.x - r * 0.48f, c.y + r * 0.26f)
+        lineTo(c.x - r * 0.28f, c.y - r * 0.32f)
+        lineTo(c.x, c.y - r * 0.72f)
+        lineTo(c.x + r * 0.28f, c.y - r * 0.32f)
+        lineTo(c.x + r * 0.48f, c.y + r * 0.26f)
+        close()
+    }
+    drawPath(canopy, color = red)
+    drawPath(canopy, color = gold, style = Stroke(r * 0.05f, join = StrokeJoin.Round))
+    drawCircle(gold, radius = r * 0.09f, center = Offset(c.x, c.y - r * 0.72f))
+    // Garlands
+    drawArc(Color(0xFFFAF2E4), 0f, 180f, false, Offset(c.x - r * 0.36f, c.y - r * 0.06f), Size(r * 0.72f, r * 0.28f), style = Stroke(r * 0.06f, cap = StrokeCap.Round))
+}
+
+private fun DrawScope.drawTanjoreArch(c: Offset, r: Float) {
+    val gold = Color(0xFFE5B959)
+    val crimson = Color(0xFF9E2B25)
+    val emerald = Color(0xFF288C68)
+    // Rich gilded frame
+    drawRoundRect(crimson, Offset(c.x - r * 0.64f, c.y - r * 0.76f), Size(r * 1.28f, r * 1.52f), CornerRadius(r * 0.12f))
+    drawRoundRect(gold, Offset(c.x - r * 0.64f, c.y - r * 0.76f), Size(r * 1.28f, r * 1.52f), CornerRadius(r * 0.12f), style = Stroke(r * 0.10f))
+    // Inner scalloped arch
+    drawArc(gold, 180f, 180f, false, Offset(c.x - r * 0.46f, c.y - r * 0.56f), Size(r * 0.92f, r * 0.86f), style = Stroke(r * 0.08f))
+    // Luminous central gemstone medallion
+    drawCircle(gold, radius = r * 0.28f, center = Offset(c.x, c.y + r * 0.10f))
+    drawCircle(emerald, radius = r * 0.17f, center = Offset(c.x, c.y + r * 0.10f))
+    drawCircle(Color(0xFFFAF2E4), radius = r * 0.06f, center = Offset(c.x - r * 0.05f, c.y + r * 0.05f))
+    // Top crown gem
+    drawCircle(emerald, radius = r * 0.08f, center = Offset(c.x, c.y - r * 0.60f))
+}
+
+private fun DrawScope.drawKanjeevaramZari(c: Offset, r: Float) {
+    val maroon = Color(0xFF8C2032)
+    val teal = Color(0xFF1A6B73)
+    val gold = Color(0xFFE5B34A)
+    val s = r * 1.54f
+    val left = c.x - s / 2
+    val top = c.y - s / 2
+    drawRect(maroon, Offset(left, top), Size(s, s))
+    // Classic korvai contrasting silk border
+    drawRect(teal, Offset(left, top + s * 0.68f), Size(s, s * 0.32f))
+    drawRect(teal, Offset(left, top), Size(s, s * 0.18f))
+    // Repeating woven gold temple triangles (rekku)
+    for (i in 0 until 4) {
+        val x0 = left + i * (s / 4f)
+        val tri = Path().apply {
+            moveTo(x0, top + s * 0.68f)
+            lineTo(x0 + s / 8f, top + s * 0.44f)
+            lineTo(x0 + s / 4f, top + s * 0.68f)
+            close()
+        }
+        drawPath(tri, color = gold)
+    }
+    drawLine(gold, Offset(left, top + s * 0.68f), Offset(left + s, top + s * 0.68f), strokeWidth = r * 0.05f)
+    drawLine(gold, Offset(left, top + s * 0.18f), Offset(left + s, top + s * 0.18f), strokeWidth = r * 0.05f)
+    drawRect(gold, Offset(left, top), Size(s, s), style = Stroke(r * 0.06f))
+}
+
+private fun DrawScope.drawShoreTemple(c: Offset, r: Float) {
+    val stone = Color(0xFFD2AE7E)
+    val ocean = Color(0xFF287FA3)
+    val foam = Color(0xFFF2ECE1)
+    // Smaller western spire
+    val sSpire = Path().apply {
+        moveTo(c.x - r * 0.56f, c.y + r * 0.24f)
+        lineTo(c.x - r * 0.38f, c.y - r * 0.30f)
+        lineTo(c.x - r * 0.20f, c.y + r * 0.24f)
+        close()
+    }
+    drawPath(sSpire, color = stone.copy(alpha = 0.85f))
+    // Tall main seaside spire
+    val mSpire = Path().apply {
+        moveTo(c.x - r * 0.18f, c.y + r * 0.24f)
+        lineTo(c.x + r * 0.22f, c.y - r * 0.68f)
+        lineTo(c.x + r * 0.62f, c.y + r * 0.24f)
+        close()
+    }
+    drawPath(mSpire, color = stone)
+    // Rolling Bay of Bengal waves
+    for (dy in listOf(0.32f, 0.50f, 0.66f)) {
+        val wave = Path().apply {
+            moveTo(c.x - r * 0.82f, c.y + r * dy)
+            quadraticTo(c.x - r * 0.40f, c.y + r * (dy - 0.10f), c.x, c.y + r * dy)
+            quadraticTo(c.x + r * 0.40f, c.y + r * (dy + 0.10f), c.x + r * 0.82f, c.y + r * dy)
+        }
+        drawPath(wave, color = if (dy == 0.32f) foam else ocean, style = Stroke(r * 0.08f, cap = StrokeCap.Round))
+    }
+}
+
+private fun DrawScope.drawAthangudiTile(c: Offset, r: Float) {
+    val terracotta = Color(0xFFB84734)
+    val cream = Color(0xFFF5EFE4)
+    val ochre = Color(0xFFD9A33A)
+    val slate = Color(0xFF3E5263)
+    val s = r * 1.48f
+    val left = c.x - s / 2
+    val top = c.y - s / 2
+    drawRect(cream, Offset(left, top), Size(s, s))
+    // Outer frame
+    drawRect(slate, Offset(left, top), Size(s, s), style = Stroke(r * 0.10f))
+    // Four symmetrical floral corner petals
+    for (angle in listOf(0f, 90f, 180f, 270f)) {
+        rotate(angle, pivot = c) {
+            drawOval(terracotta, Offset(c.x - r * 0.16f, c.y - r * 0.62f), Size(r * 0.32f, r * 0.46f))
+        }
+    }
+    rotate(45f, pivot = c) {
+        drawRect(ochre, Offset(c.x - r * 0.24f, c.y - r * 0.24f), Size(r * 0.48f, r * 0.48f))
+    }
+    drawCircle(slate, radius = r * 0.13f, center = c)
+}
+
+private fun DrawScope.drawAnnapakshi(c: Offset, r: Float) {
+    val ivory = Color(0xFFFAF2E4)
+    val gold = Color(0xFFE5B34A)
+    // Flowing ornate foliate tail plume
+    val tail = Path().apply {
+        moveTo(c.x - r * 0.08f, c.y + r * 0.14f)
+        cubicTo(c.x - r * 0.68f, c.y + r * 0.22f, c.x - r * 0.78f, c.y - r * 0.36f, c.x - r * 0.36f, c.y - r * 0.56f)
+    }
+    drawPath(tail, color = gold, style = Stroke(r * 0.13f, cap = StrokeCap.Round))
+    drawCircle(gold, radius = r * 0.09f, center = Offset(c.x - r * 0.36f, c.y - r * 0.56f))
+    // Graceful swan body
+    drawOval(ivory, Offset(c.x - r * 0.30f, c.y - r * 0.06f), Size(r * 0.68f, r * 0.44f))
+    // Arched neck & head
+    val neck = Path().apply {
+        moveTo(c.x + r * 0.22f, c.y + r * 0.02f)
+        cubicTo(c.x + r * 0.44f, c.y - r * 0.34f, c.x + r * 0.18f, c.y - r * 0.66f, c.x + r * 0.46f, c.y - r * 0.54f)
+    }
+    drawPath(neck, color = ivory, style = Stroke(r * 0.12f, cap = StrokeCap.Round))
+    drawCircle(ivory, radius = r * 0.11f, center = Offset(c.x + r * 0.44f, c.y - r * 0.54f))
+    // Golden pearl beak
+    drawCircle(gold, radius = r * 0.06f, center = Offset(c.x + r * 0.62f, c.y - r * 0.50f))
+    // Decorative lotus wing line
+    drawArc(gold, 10f, 150f, false, Offset(c.x - r * 0.22f, c.y + r * 0.02f), Size(r * 0.52f, r * 0.24f), style = Stroke(r * 0.05f, cap = StrokeCap.Round))
 }

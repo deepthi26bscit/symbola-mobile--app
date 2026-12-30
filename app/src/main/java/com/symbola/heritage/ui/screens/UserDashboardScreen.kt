@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.TempleHindu
 import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Card
@@ -93,6 +94,7 @@ fun UserDashboardScreen(
     onOpenCategory: (Category?) -> Unit,
     onOpenSearchInAtlas: (String) -> Unit,
     onOpenEncyclopedia: () -> Unit,
+    onOpenTamilNadu: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenCompare: () -> Unit,
@@ -386,6 +388,9 @@ fun UserDashboardScreen(
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 item {
                                     QuickNavChip(Icons.AutoMirrored.Rounded.MenuBook, "Encyclopedia", onOpenEncyclopedia)
+                                }
+                                item {
+                                    QuickNavChip(Icons.Rounded.TempleHindu, "Tamil Nadu", onOpenTamilNadu)
                                 }
                                 item {
                                     QuickNavChip(Icons.Rounded.Explore, "Atlas") { onOpenCategory(null) }

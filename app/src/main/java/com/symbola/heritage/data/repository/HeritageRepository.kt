@@ -12,11 +12,42 @@ import java.util.Calendar
 
 object HeritageRepository {
 
-    val allItems: List<HeritageItem> = symbolItems + encyclopediaExtraSymbols + traditionItems + heritageItems
+    val allItems: List<HeritageItem> =
+        symbolItems + encyclopediaExtraSymbols + tamilNaduHeritageItems + traditionItems + heritageItems
 
-    val symbols: List<HeritageItem> = symbolItems + encyclopediaExtraSymbols
-    val traditions: List<HeritageItem> = traditionItems
-    val livingHeritage: List<HeritageItem> = heritageItems
+    val symbols: List<HeritageItem> =
+        symbolItems + encyclopediaExtraSymbols + tamilNaduHeritageItems.filter { it.category == Category.SYMBOL }
+    val traditions: List<HeritageItem> =
+        traditionItems + tamilNaduHeritageItems.filter { it.category == Category.TRADITION }
+    val livingHeritage: List<HeritageItem> =
+        heritageItems + tamilNaduHeritageItems.filter { it.category == Category.HERITAGE }
+
+    enum class TamilNaduPillar(val label: String, val subtitle: String, val accentHex: Long) {
+        ALL("All Heritage", "Complete Tamil Nadu heritage collection", 0xFF8C2032),
+        TEMPLES("Temples", "Chola & Pandya living stone sanctuaries", 0xFF9C784E),
+        FESTIVALS("Festivals", "Harvest thanksgiving & chariot processions", 0xFFD9821E),
+        ARTS("Traditional Arts", "Silk weaving, gold-leaf painting & dance", 0xFF8E2434),
+        ARCHITECTURE("Architecture", "Coastal Pallava shrines & Chettinad homes", 0xFF1D4E6E),
+        SYMBOLS("Symbols", "Lamps, Kolams, Yazhi, swans & manuscripts", 0xFFC48F2A)
+    }
+
+    private val tnTemplesIds = setOf("brihadeeswarar", "meenakshi_temple")
+    private val tnFestivalsIds = setOf("pongal", "chithirai")
+    private val tnArtsIds = setOf("tanjore_paint", "kancheevaram", "bharatanatyam_mudra")
+    private val tnArchitectureIds = setOf("mahabalipuram", "chettinad", "yazhi")
+    private val tnSymbolsIds = setOf("vilakku", "yazhi", "annapakshi", "kolam_star", "bharatanatyam_mudra", "thirukkural_palm", "peacock_mayura")
+
+    fun getTamilNaduItems(pillar: TamilNaduPillar = TamilNaduPillar.ALL): List<HeritageItem> {
+        val ids = when (pillar) {
+            TamilNaduPillar.ALL -> tnTemplesIds + tnFestivalsIds + tnArtsIds + tnArchitectureIds + tnSymbolsIds
+            TamilNaduPillar.TEMPLES -> tnTemplesIds
+            TamilNaduPillar.FESTIVALS -> tnFestivalsIds
+            TamilNaduPillar.ARTS -> tnArtsIds
+            TamilNaduPillar.ARCHITECTURE -> tnArchitectureIds
+            TamilNaduPillar.SYMBOLS -> tnSymbolsIds
+        }
+        return ids.mapNotNull { itemByIdMap[it] }
+    }
 
     val timeline: List<TimelineMilestone> = timelineMilestones
     val allQuizQuestions: List<QuizQuestion> = quizQuestions
@@ -68,8 +99,8 @@ object HeritageRepository {
         WORLD("Other World", "Middle East, Americas & Pacific wayfinding", 0xFF1E4D4E)
     }
 
-    private val tamilSymbolIds = setOf("vilakku", "yazhi", "bharatanatyam_mudra", "thirukkural_palm", "kolam_star", "peacock_mayura")
-    private val indianSymbolIds = setOf("lotus", "kolam_star", "mandala", "endless_knot", "peacock_mayura", "ashoka_chakra", "vilakku", "yazhi", "bharatanatyam_mudra", "thirukkural_palm")
+    private val tamilSymbolIds = setOf("vilakku", "yazhi", "annapakshi", "bharatanatyam_mudra", "thirukkural_palm", "kolam_star", "peacock_mayura")
+    private val indianSymbolIds = setOf("lotus", "kolam_star", "mandala", "endless_knot", "peacock_mayura", "ashoka_chakra", "vilakku", "yazhi", "annapakshi", "bharatanatyam_mudra", "thirukkural_palm")
 
     fun getSymbolsForCollection(
         collection: EncyclopediaCollection,

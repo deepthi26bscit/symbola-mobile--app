@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.TempleHindu
 import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
@@ -49,6 +50,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -118,6 +120,7 @@ fun HomeScreen(
     onOpenSearchWithQuery: (String) -> Unit,
     onOpenDashboard: () -> Unit,
     onOpenEncyclopedia: () -> Unit,
+    onOpenTamilNadu: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenCompare: () -> Unit,
@@ -211,6 +214,15 @@ fun HomeScreen(
                         onOpenQuiz = onOpenQuiz,
                         onOpenTimeline = onOpenTimeline,
                         onOpenCompare = onOpenCompare
+                    )
+                }
+
+                // 4b. Featured Tamil Nadu Heritage Spotlight Banner
+                item {
+                    TamilNaduSpotlightBanner(
+                        count = HeritageRepository.getTamilNaduItems().size,
+                        onClick = onOpenTamilNadu,
+                        modifier = Modifier.padding(horizontal = horizontalPadding)
                     )
                 }
 
@@ -1284,6 +1296,87 @@ private fun ProverbCard(
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold
             )
+        }
+    }
+}
+
+@Composable
+private fun TamilNaduSpotlightBanner(
+    count: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val sample = remember { HeritageRepository.getItemById("brihadeeswarar") ?: HeritageRepository.allItems.first() }
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Color(0xFF281216), Color(0xFF8C2032), Color(0xFF9C662C))
+                    )
+                )
+        ) {
+            CulturalPatternBackdrop(
+                modifier = Modifier.matchParentSize(),
+                lineColor = Color(0xFFE5B959).copy(alpha = 0.16f),
+                accentColor = Color.White.copy(alpha = 0.06f)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                HeritageArtworkMedallion(
+                    item = sample,
+                    circular = true,
+                    modifier = Modifier.size(72.dp)
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.TempleHindu,
+                            contentDescription = null,
+                            tint = Color(0xFFF5CA6B),
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = "தமிழ்நாடு • SPECIAL COLLECTION",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFF5CA6B),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Tamil Nadu Heritage",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color(0xFFFAF4EA)
+                    )
+                    Text(
+                        text = "$count stories • Temples, Pongal, silk, arts & symbols",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFF4E6D3).copy(alpha = 0.9f),
+                        maxLines = 2
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = "Open Tamil Nadu Heritage",
+                    tint = Color(0xFFF5CA6B)
+                )
+            }
         }
     }
 }
