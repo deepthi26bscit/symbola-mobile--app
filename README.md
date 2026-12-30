@@ -14,7 +14,7 @@ A modern, offline-first **Android Jetpack Compose (Material 3)** application ded
 - **Custom Vector Artwork (`Canvas`)**: Every single entry features its own hand-crafted, crisp geometric vector emblem rendered locally—zero broken images, instant load, fully offline.
 - **Deep-Dive Detail Pages**: Color symbolism swatches, offline Android `TextToSpeech` pronunciation & narration, UNESCO badges, respectful cultural notes, native Share sheet, and Connected Heritage links.
 - **World Heritage Timeline**: 5,000 years from c. 3000 BCE to living traditions today.
-- **Personal Vault, Login, Registration & Badges**: Dedicated **User Login** screen (email, password, show/hide toggle, Forgot Password reset dialog, Remember Me) and separate **User Registration / Sign Up** screen (full name, email, mobile number, password, confirm password with show/hide toggles, local privacy checkbox, and Guest option), salted SHA-256 local storage, persistent bookmarks, explored tracking, 6 unlockable achievement badges, and Light/Dark/System theme modes.
+- **Personal Vault, Login, Registration & Secure Admin Portal**: Dedicated **User Login** screen (email, password, show/hide toggle, Forgot Password reset dialog, Remember Me), separate **User Registration / Sign Up** screen (full name, email, mobile number, password, confirm password with show/hide toggles, Guest option), and a separate **Secure Administrator Login & Console** (no hardcoded password, first-time vault setup, 10,000-iteration salted SHA-256 hashing, constant-time verification, 5-attempt lockout, password rotation, catalog & non-sensitive profile overview), persistent bookmarks, 6 unlockable badges, and Light/Dark/System theme modes.
 
 ## Prebuilt APK
 

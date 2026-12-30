@@ -90,6 +90,38 @@ class UserPreferences(context: Context) {
             .apply()
     }
 
+    // Isolated administrator credentials & security state (never cleared by user progress reset)
+    fun isAdminConfigured(): Boolean = getAdminEmail().isNotEmpty() && getAdminHash().isNotEmpty()
+    fun getAdminEmail(): String = prefs.getString(KEY_ADMIN_EMAIL, "") ?: ""
+    fun getAdminSalt(): String = prefs.getString(KEY_ADMIN_SALT, "") ?: ""
+    fun getAdminHash(): String = prefs.getString(KEY_ADMIN_HASH, "") ?: ""
+    fun isAdminSignedIn(): Boolean = prefs.getBoolean(KEY_ADMIN_SIGNED_IN, false)
+    fun getAdminFailedAttempts(): Int = prefs.getInt(KEY_ADMIN_FAILED_ATTEMPTS, 0)
+    fun getAdminLockedUntilMs(): Long = prefs.getLong(KEY_ADMIN_LOCKED_UNTIL, 0L)
+
+    fun saveAdminCredentials(email: String, salt: String, passwordHash: String) {
+        prefs.edit()
+            .putString(KEY_ADMIN_EMAIL, email.trim().lowercase())
+            .putString(KEY_ADMIN_SALT, salt)
+            .putString(KEY_ADMIN_HASH, passwordHash)
+            .putInt(KEY_ADMIN_FAILED_ATTEMPTS, 0)
+            .putLong(KEY_ADMIN_LOCKED_UNTIL, 0L)
+            .apply()
+    }
+
+    fun setAdminSignedIn(signedIn: Boolean) {
+        prefs.edit()
+            .putBoolean(KEY_ADMIN_SIGNED_IN, signedIn)
+            .apply()
+    }
+
+    fun setAdminLockoutState(failedAttempts: Int, lockedUntilMs: Long) {
+        prefs.edit()
+            .putInt(KEY_ADMIN_FAILED_ATTEMPTS, failedAttempts)
+            .putLong(KEY_ADMIN_LOCKED_UNTIL, lockedUntilMs)
+            .apply()
+    }
+
     fun clearProgress() {
         val keepOnboarding = isOnboardingDone()
         val keepTheme = getThemeMode()
@@ -103,6 +135,12 @@ class UserPreferences(context: Context) {
         val keepRegMobile = getRegisteredMobile()
         val keepRegSalt = getRegisteredSalt()
         val keepRegHash = getRegisteredHash()
+        val keepAdminEmail = getAdminEmail()
+        val keepAdminSalt = getAdminSalt()
+        val keepAdminHash = getAdminHash()
+        val keepAdminSignedIn = isAdminSignedIn()
+        val keepAdminFailed = getAdminFailedAttempts()
+        val keepAdminLockedUntil = getAdminLockedUntilMs()
         prefs.edit().clear().apply()
         setOnboardingDone(keepOnboarding)
         setThemeMode(keepTheme)
@@ -111,6 +149,11 @@ class UserPreferences(context: Context) {
         }
         if (keepSignedIn) {
             setSignedInSession(keepName, keepEmail, keepMobile, keepRememberMe)
+        }
+        if (keepAdminEmail.isNotEmpty() && keepAdminHash.isNotEmpty()) {
+            saveAdminCredentials(keepAdminEmail, keepAdminSalt, keepAdminHash)
+            setAdminSignedIn(keepAdminSignedIn)
+            setAdminLockoutState(keepAdminFailed, keepAdminLockedUntil)
         }
     }
 
@@ -134,5 +177,11 @@ class UserPreferences(context: Context) {
         private const val KEY_REG_MOBILE = "auth_reg_mobile"
         private const val KEY_REG_SALT = "auth_reg_salt"
         private const val KEY_REG_HASH = "auth_reg_hash"
+        private const val KEY_ADMIN_EMAIL = "admin_auth_email"
+        private const val KEY_ADMIN_SALT = "admin_auth_salt"
+        private const val KEY_ADMIN_HASH = "admin_auth_hash"
+        private const val KEY_ADMIN_SIGNED_IN = "admin_auth_signed_in"
+        private const val KEY_ADMIN_FAILED_ATTEMPTS = "admin_auth_failed_attempts"
+        private const val KEY_ADMIN_LOCKED_UNTIL = "admin_auth_locked_until"
     }
 }

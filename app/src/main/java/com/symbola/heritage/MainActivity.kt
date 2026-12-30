@@ -31,6 +31,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.symbola.heritage.ui.screens.AdminDashboardScreen
+import com.symbola.heritage.ui.screens.AdminLoginScreen
 import com.symbola.heritage.ui.screens.CompareScreen
 import com.symbola.heritage.ui.screens.DetailScreen
 import com.symbola.heritage.ui.screens.ExploreScreen
@@ -48,6 +50,8 @@ private sealed class ScreenRoute(val route: String) {
     data object Onboarding : ScreenRoute("onboarding")
     data object Login : ScreenRoute("login")
     data object Register : ScreenRoute("register")
+    data object AdminLogin : ScreenRoute("admin_login")
+    data object AdminDashboard : ScreenRoute("admin_dashboard")
     data object Home : ScreenRoute("home")
     data object Explore : ScreenRoute("explore")
     data object Timeline : ScreenRoute("timeline")
@@ -177,6 +181,13 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onNavigateToRegister = {
                             navController.navigate(ScreenRoute.Register.route)
                         },
+                        onNavigateToAdmin = {
+                            if (uiState.isAdminSignedIn) {
+                                navController.navigate(ScreenRoute.AdminDashboard.route)
+                            } else {
+                                navController.navigate(ScreenRoute.AdminLogin.route)
+                            }
+                        },
                         onResetPassword = viewModel::resetPassword,
                         onContinueAsGuest = {
                             navController.navigate(ScreenRoute.Home.route) {
@@ -209,6 +220,47 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onContinueAsGuest = {
                             navController.navigate(ScreenRoute.Home.route) {
                                 popUpTo(ScreenRoute.Login.route) { inclusive = true }
+                            }
+                        }
+                    )
+                }
+
+                composable(ScreenRoute.AdminLogin.route) {
+                    AdminLoginScreen(
+                        isAdminConfigured = uiState.isAdminConfigured,
+                        failedAttempts = uiState.adminFailedAttempts,
+                        lockedUntilMs = uiState.adminLockedUntilMs,
+                        onBack = { navController.popBackStack() },
+                        onSetupAdmin = { email, password, confirmPassword ->
+                            val err = viewModel.setupAdminAccount(email, password, confirmPassword)
+                            if (err == null) {
+                                navController.navigate(ScreenRoute.AdminDashboard.route) {
+                                    popUpTo(ScreenRoute.AdminLogin.route) { inclusive = true }
+                                }
+                            }
+                            err
+                        },
+                        onAuthenticateAdmin = { email, password ->
+                            val err = viewModel.authenticateAdmin(email, password)
+                            if (err == null) {
+                                navController.navigate(ScreenRoute.AdminDashboard.route) {
+                                    popUpTo(ScreenRoute.AdminLogin.route) { inclusive = true }
+                                }
+                            }
+                            err
+                        }
+                    )
+                }
+
+                composable(ScreenRoute.AdminDashboard.route) {
+                    AdminDashboardScreen(
+                        uiState = uiState,
+                        onBack = { navController.popBackStack() },
+                        onChangeAdminPassword = viewModel::changeAdminPassword,
+                        onSignOutAdmin = {
+                            viewModel.signOutAdmin()
+                            navController.navigate(ScreenRoute.AdminLogin.route) {
+                                popUpTo(ScreenRoute.AdminDashboard.route) { inclusive = true }
                             }
                         }
                     )
@@ -275,6 +327,13 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onResetProgress = viewModel::resetAllProgress,
                         onOpenExplore = { navigateToTab(ScreenRoute.Explore.route) },
                         onOpenLogin = { navController.navigate(ScreenRoute.Login.route) },
+                        onOpenAdminPortal = {
+                            if (uiState.isAdminSignedIn) {
+                                navController.navigate(ScreenRoute.AdminDashboard.route)
+                            } else {
+                                navController.navigate(ScreenRoute.AdminLogin.route)
+                            }
+                        },
                         onSignOut = viewModel::signOut
                     )
                 }

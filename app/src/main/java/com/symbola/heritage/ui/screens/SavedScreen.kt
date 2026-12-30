@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Bookmarks
@@ -68,6 +69,7 @@ fun SavedScreen(
     onResetProgress: () -> Unit,
     onOpenExplore: () -> Unit,
     onOpenLogin: () -> Unit,
+    onOpenAdminPortal: () -> Unit,
     onSignOut: () -> Unit
 ) {
     var showResetDialog by remember { mutableStateOf(false) }
@@ -310,6 +312,14 @@ fun SavedScreen(
                     }
                 }
 
+                SettingsRow(
+                    icon = Icons.Rounded.AdminPanelSettings,
+                    title = "Administrator Portal",
+                    subtitle = if (uiState.isAdminSignedIn)
+                        "Active admin session • Tap to open console"
+                    else "Secure admin email & password login",
+                    onClick = onOpenAdminPortal
+                )
                 SettingsRow(
                     icon = Icons.Rounded.Info,
                     title = "About Symbola",

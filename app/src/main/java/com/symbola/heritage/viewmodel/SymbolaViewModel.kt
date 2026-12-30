@@ -2,6 +2,7 @@ package com.symbola.heritage.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import com.symbola.heritage.data.auth.AdminAuthManager
 import com.symbola.heritage.data.auth.AuthValidator
 import com.symbola.heritage.data.model.Category
 import com.symbola.heritage.data.model.HeritageItem
@@ -39,6 +40,11 @@ data class SymbolaUiState(
     val userEmail: String = "",
     val userDisplayName: String = "",
     val userMobile: String = "",
+    val isAdminConfigured: Boolean = false,
+    val isAdminSignedIn: Boolean = false,
+    val adminEmail: String = "",
+    val adminFailedAttempts: Int = 0,
+    val adminLockedUntilMs: Long = 0L,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val symbolOfTheDay: HeritageItem = HeritageRepository.getSymbolOfTheDay(),
     val searchQuery: String = "",
@@ -81,6 +87,11 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
             userEmail = prefs.getUserEmail(),
             userDisplayName = prefs.getUserDisplayName(),
             userMobile = prefs.getUserMobile(),
+            isAdminConfigured = prefs.isAdminConfigured(),
+            isAdminSignedIn = prefs.isAdminSignedIn(),
+            adminEmail = prefs.getAdminEmail(),
+            adminFailedAttempts = prefs.getAdminFailedAttempts(),
+            adminLockedUntilMs = prefs.getAdminLockedUntilMs(),
             themeMode = prefs.getThemeMode(),
             symbolOfTheDay = HeritageRepository.getSymbolOfTheDay(),
             bookmarkedIds = bookmarks,
@@ -195,6 +206,120 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
     fun signOut() {
         prefs.signOut()
         _uiState.update { it.copy(isSignedIn = false) }
+    }
+
+    fun setupAdminAccount(
+        email: String,
+        password: String,
+        confirmPassword: String
+    ): String? {
+        AdminAuthManager.validateAdminEmail(email)?.let { return it }
+        AdminAuthManager.validateStrongAdminPassword(password)?.let { return it }
+        AuthValidator.validateConfirmPassword(password, confirmPassword)?.let { return it }
+
+        val normalizedEmail = email.trim().lowercase()
+        val salt = AdminAuthManager.generateSalt()
+        val hash = AdminAuthManager.stretchHashPassword(password, salt)
+        prefs.saveAdminCredentials(normalizedEmail, salt, hash)
+        prefs.setAdminSignedIn(true)
+        _uiState.update {
+            it.copy(
+                isAdminConfigured = true,
+                isAdminSignedIn = true,
+                adminEmail = normalizedEmail,
+                adminFailedAttempts = 0,
+                adminLockedUntilMs = 0L
+            )
+        }
+        return null
+    }
+
+    fun authenticateAdmin(email: String, password: String): String? {
+        val now = System.currentTimeMillis()
+        val lockedUntil = prefs.getAdminLockedUntilMs()
+        val remaining = AdminAuthManager.remainingLockoutSeconds(lockedUntil, now)
+        if (remaining > 0) {
+            return "Portal temporarily locked. Please wait ${remaining}s."
+        }
+
+        AdminAuthManager.validateAdminEmail(email)?.let { return it }
+        AdminAuthManager.validateAdminPasswordFormat(password)?.let { return it }
+
+        val normalizedEmail = email.trim().lowercase()
+        val storedEmail = prefs.getAdminEmail()
+        val storedSalt = prefs.getAdminSalt()
+        val storedHash = prefs.getAdminHash()
+        val candidateHash = if (storedSalt.isNotEmpty()) {
+            AdminAuthManager.stretchHashPassword(password, storedSalt)
+        } else {
+            ""
+        }
+
+        val emailMatches = AdminAuthManager.constantTimeEquals(storedEmail, normalizedEmail)
+        val hashMatches = storedHash.isNotEmpty() &&
+            AdminAuthManager.constantTimeEquals(storedHash, candidateHash)
+
+        if (emailMatches && hashMatches) {
+            prefs.setAdminLockoutState(0, 0L)
+            prefs.setAdminSignedIn(true)
+            _uiState.update {
+                it.copy(
+                    isAdminSignedIn = true,
+                    adminFailedAttempts = 0,
+                    adminLockedUntilMs = 0L
+                )
+            }
+            return null
+        }
+
+        val newFailed = prefs.getAdminFailedAttempts() + 1
+        val newLockedUntil = if (newFailed >= AdminAuthManager.MAX_FAILED_ATTEMPTS) {
+            now + AdminAuthManager.LOCKOUT_DURATION_MS
+        } else {
+            0L
+        }
+        val persistedFailed = if (newLockedUntil > 0L) 0 else newFailed
+        prefs.setAdminLockoutState(persistedFailed, newLockedUntil)
+        _uiState.update {
+            it.copy(
+                adminFailedAttempts = persistedFailed,
+                adminLockedUntilMs = newLockedUntil
+            )
+        }
+
+        return if (newLockedUntil > 0L) {
+            "Too many failed attempts. Portal locked for 30 seconds."
+        } else {
+            "Invalid administrator email or password."
+        }
+    }
+
+    fun changeAdminPassword(
+        currentPassword: String,
+        newPassword: String,
+        confirmPassword: String
+    ): String? {
+        if (!prefs.isAdminSignedIn()) return "Administrator session required."
+        AdminAuthManager.validateStrongAdminPassword(newPassword)?.let { return it }
+        AuthValidator.validateConfirmPassword(newPassword, confirmPassword)?.let { return it }
+
+        val storedSalt = prefs.getAdminSalt()
+        val storedHash = prefs.getAdminHash()
+        val currentHash = AdminAuthManager.stretchHashPassword(currentPassword, storedSalt)
+        if (!AdminAuthManager.constantTimeEquals(storedHash, currentHash)) {
+            return "Current administrator password is incorrect."
+        }
+
+        val newSalt = AdminAuthManager.generateSalt()
+        val newHash = AdminAuthManager.stretchHashPassword(newPassword, newSalt)
+        prefs.saveAdminCredentials(prefs.getAdminEmail(), newSalt, newHash)
+        _uiState.update { it.copy(adminFailedAttempts = 0, adminLockedUntilMs = 0L) }
+        return null
+    }
+
+    fun signOutAdmin() {
+        prefs.setAdminSignedIn(false)
+        _uiState.update { it.copy(isAdminSignedIn = false) }
     }
 
     fun setThemeMode(mode: ThemeMode) {

@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.Lock
@@ -80,6 +81,7 @@ fun LoginScreen(
     onBack: () -> Unit,
     onSignIn: (email: String, password: String, rememberMe: Boolean) -> String?,
     onNavigateToRegister: () -> Unit,
+    onNavigateToAdmin: () -> Unit,
     onResetPassword: (email: String, newPassword: String) -> String?,
     onContinueAsGuest: () -> Unit
 ) {
@@ -433,6 +435,22 @@ fun LoginScreen(
                                 text = "Continue as Guest",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.secondary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+
+                        TextButton(onClick = onNavigateToAdmin) {
+                            Icon(
+                                imageVector = Icons.Rounded.AdminPanelSettings,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Administrator Access",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.tertiary,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
