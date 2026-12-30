@@ -35,6 +35,7 @@ import com.symbola.heritage.ui.screens.CompareScreen
 import com.symbola.heritage.ui.screens.DetailScreen
 import com.symbola.heritage.ui.screens.ExploreScreen
 import com.symbola.heritage.ui.screens.HomeScreen
+import com.symbola.heritage.ui.screens.LoginScreen
 import com.symbola.heritage.ui.screens.OnboardingScreen
 import com.symbola.heritage.ui.screens.QuizScreen
 import com.symbola.heritage.ui.screens.SavedScreen
@@ -44,6 +45,7 @@ import com.symbola.heritage.viewmodel.SymbolaViewModel
 
 private sealed class ScreenRoute(val route: String) {
     data object Onboarding : ScreenRoute("onboarding")
+    data object Login : ScreenRoute("login")
     data object Home : ScreenRoute("home")
     data object Explore : ScreenRoute("explore")
     data object Timeline : ScreenRoute("timeline")
@@ -148,8 +150,41 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                     OnboardingScreen(
                         onFinish = {
                             viewModel.completeOnboarding()
-                            navController.navigate(ScreenRoute.Home.route) {
+                            navController.navigate(ScreenRoute.Login.route) {
                                 popUpTo(ScreenRoute.Onboarding.route) { inclusive = true }
+                            }
+                        }
+                    )
+                }
+
+                composable(ScreenRoute.Login.route) {
+                    val canGoBack = navController.previousBackStackEntry != null
+                    LoginScreen(
+                        canGoBack = canGoBack,
+                        initialEmail = uiState.userEmail,
+                        onBack = { navController.popBackStack() },
+                        onSignIn = { email, password, rememberMe ->
+                            val err = viewModel.signIn(email, password, rememberMe)
+                            if (err == null) {
+                                navController.navigate(ScreenRoute.Home.route) {
+                                    popUpTo(ScreenRoute.Login.route) { inclusive = true }
+                                }
+                            }
+                            err
+                        },
+                        onCreateAccount = { name, email, password, rememberMe ->
+                            val err = viewModel.createAccount(name, email, password, rememberMe)
+                            if (err == null) {
+                                navController.navigate(ScreenRoute.Home.route) {
+                                    popUpTo(ScreenRoute.Login.route) { inclusive = true }
+                                }
+                            }
+                            err
+                        },
+                        onResetPassword = viewModel::resetPassword,
+                        onContinueAsGuest = {
+                            navController.navigate(ScreenRoute.Home.route) {
+                                popUpTo(ScreenRoute.Login.route) { inclusive = true }
                             }
                         }
                     )
@@ -214,7 +249,9 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onToggleBookmark = viewModel::toggleBookmark,
                         onSetThemeMode = viewModel::setThemeMode,
                         onResetProgress = viewModel::resetAllProgress,
-                        onOpenExplore = { navigateToTab(ScreenRoute.Explore.route) }
+                        onOpenExplore = { navigateToTab(ScreenRoute.Explore.route) },
+                        onOpenLogin = { navController.navigate(ScreenRoute.Login.route) },
+                        onSignOut = viewModel::signOut
                     )
                 }
 

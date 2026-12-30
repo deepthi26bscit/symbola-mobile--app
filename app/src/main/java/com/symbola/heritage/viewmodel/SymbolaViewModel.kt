@@ -2,6 +2,7 @@ package com.symbola.heritage.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import com.symbola.heritage.data.auth.AuthValidator
 import com.symbola.heritage.data.model.Category
 import com.symbola.heritage.data.model.HeritageItem
 import com.symbola.heritage.data.model.QuizMode
@@ -34,6 +35,9 @@ data class QuizSessionState(
 
 data class SymbolaUiState(
     val onboardingDone: Boolean = false,
+    val isSignedIn: Boolean = false,
+    val userEmail: String = "",
+    val userDisplayName: String = "",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val symbolOfTheDay: HeritageItem = HeritageRepository.getSymbolOfTheDay(),
     val searchQuery: String = "",
@@ -72,6 +76,9 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         val bestStreak = prefs.getBestStreak()
         return SymbolaUiState(
             onboardingDone = prefs.isOnboardingDone(),
+            isSignedIn = prefs.isSignedIn(),
+            userEmail = prefs.getUserEmail(),
+            userDisplayName = prefs.getUserDisplayName(),
             themeMode = prefs.getThemeMode(),
             symbolOfTheDay = HeritageRepository.getSymbolOfTheDay(),
             bookmarkedIds = bookmarks,
@@ -92,6 +99,86 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
     fun completeOnboarding() {
         prefs.setOnboardingDone(true)
         _uiState.update { it.copy(onboardingDone = true) }
+    }
+
+    fun createAccount(
+        name: String,
+        email: String,
+        password: String,
+        rememberMe: Boolean
+    ): String? {
+        AuthValidator.validateDisplayName(name)?.let { return it }
+        AuthValidator.validateEmail(email)?.let { return it }
+        AuthValidator.validatePassword(password)?.let { return it }
+
+        val normalizedEmail = email.trim().lowercase()
+        val salt = AuthValidator.generateSalt()
+        val hash = AuthValidator.hashPassword(password, salt)
+        prefs.saveAccountCredentials(name, normalizedEmail, salt, hash)
+        prefs.setSignedInSession(name, normalizedEmail, rememberMe)
+        _uiState.update {
+            it.copy(
+                isSignedIn = true,
+                userDisplayName = name.trim(),
+                userEmail = normalizedEmail
+            )
+        }
+        return null
+    }
+
+    fun signIn(
+        email: String,
+        password: String,
+        rememberMe: Boolean
+    ): String? {
+        AuthValidator.validateEmail(email)?.let { return it }
+        AuthValidator.validatePassword(password)?.let { return it }
+
+        val normalizedEmail = email.trim().lowercase()
+        val regEmail = prefs.getRegisteredEmail()
+        if (regEmail.isEmpty()) {
+            return "No account found yet on this device. Switch to Create Account or continue as Guest."
+        }
+        if (normalizedEmail != regEmail) {
+            return "Email does not match the registered account on this device."
+        }
+        val salt = prefs.getRegisteredSalt()
+        val expectedHash = prefs.getRegisteredHash()
+        val actualHash = AuthValidator.hashPassword(password, salt)
+        if (actualHash != expectedHash) {
+            return "Incorrect password. Try again or tap Forgot Password?"
+        }
+
+        val name = prefs.getRegisteredName().ifBlank { normalizedEmail.substringBefore("@") }
+        prefs.setSignedInSession(name, normalizedEmail, rememberMe)
+        _uiState.update {
+            it.copy(
+                isSignedIn = true,
+                userDisplayName = name,
+                userEmail = normalizedEmail
+            )
+        }
+        return null
+    }
+
+    fun resetPassword(email: String, newPassword: String): String? {
+        AuthValidator.validateEmail(email)?.let { return it }
+        AuthValidator.validatePassword(newPassword)?.let { return it }
+
+        val normalizedEmail = email.trim().lowercase()
+        val regEmail = prefs.getRegisteredEmail()
+        if (regEmail.isEmpty() || normalizedEmail != regEmail) {
+            return "No registered account matches that email on this device."
+        }
+        val newSalt = AuthValidator.generateSalt()
+        val newHash = AuthValidator.hashPassword(newPassword, newSalt)
+        prefs.saveAccountCredentials(prefs.getRegisteredName(), normalizedEmail, newSalt, newHash)
+        return null
+    }
+
+    fun signOut() {
+        prefs.signOut()
+        _uiState.update { it.copy(isSignedIn = false) }
     }
 
     fun setThemeMode(mode: ThemeMode) {

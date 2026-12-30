@@ -45,12 +45,60 @@ class UserPreferences(context: Context) {
     fun getBestStreak(): Int = prefs.getInt(KEY_BEST_STREAK, 0)
     fun setBestStreak(streak: Int) = prefs.edit().putInt(KEY_BEST_STREAK, streak).apply()
 
+    // Local user session & credential storage (salted SHA-256 hash)
+    fun isSignedIn(): Boolean = prefs.getBoolean(KEY_SIGNED_IN, false)
+    fun getUserEmail(): String = prefs.getString(KEY_USER_EMAIL, "") ?: ""
+    fun getUserDisplayName(): String = prefs.getString(KEY_USER_NAME, "") ?: ""
+    fun getRememberMe(): Boolean = prefs.getBoolean(KEY_REMEMBER_ME, true)
+
+    fun saveAccountCredentials(name: String, email: String, salt: String, passwordHash: String) {
+        prefs.edit()
+            .putString(KEY_REG_NAME, name.trim())
+            .putString(KEY_REG_EMAIL, email.trim().lowercase())
+            .putString(KEY_REG_SALT, salt)
+            .putString(KEY_REG_HASH, passwordHash)
+            .apply()
+    }
+
+    fun getRegisteredEmail(): String = prefs.getString(KEY_REG_EMAIL, "") ?: ""
+    fun getRegisteredName(): String = prefs.getString(KEY_REG_NAME, "") ?: ""
+    fun getRegisteredSalt(): String = prefs.getString(KEY_REG_SALT, "") ?: ""
+    fun getRegisteredHash(): String = prefs.getString(KEY_REG_HASH, "") ?: ""
+
+    fun setSignedInSession(name: String, email: String, rememberMe: Boolean) {
+        prefs.edit()
+            .putBoolean(KEY_SIGNED_IN, true)
+            .putString(KEY_USER_NAME, name.trim())
+            .putString(KEY_USER_EMAIL, email.trim().lowercase())
+            .putBoolean(KEY_REMEMBER_ME, rememberMe)
+            .apply()
+    }
+
+    fun signOut() {
+        prefs.edit()
+            .putBoolean(KEY_SIGNED_IN, false)
+            .apply()
+    }
+
     fun clearProgress() {
         val keepOnboarding = isOnboardingDone()
         val keepTheme = getThemeMode()
+        val keepSignedIn = isSignedIn()
+        val keepEmail = getUserEmail()
+        val keepName = getUserDisplayName()
+        val keepRegEmail = getRegisteredEmail()
+        val keepRegName = getRegisteredName()
+        val keepRegSalt = getRegisteredSalt()
+        val keepRegHash = getRegisteredHash()
         prefs.edit().clear().apply()
         setOnboardingDone(keepOnboarding)
         setThemeMode(keepTheme)
+        if (keepRegEmail.isNotEmpty()) {
+            saveAccountCredentials(keepRegName, keepRegEmail, keepRegSalt, keepRegHash)
+        }
+        if (keepSignedIn) {
+            setSignedInSession(keepName, keepEmail, getRememberMe())
+        }
     }
 
     companion object {
@@ -63,5 +111,13 @@ class UserPreferences(context: Context) {
         private const val KEY_QUIZ_BEST = "quiz_best_score"
         private const val KEY_QUIZ_COUNT = "quiz_completed_count"
         private const val KEY_BEST_STREAK = "best_streak"
+        private const val KEY_SIGNED_IN = "auth_signed_in"
+        private const val KEY_USER_EMAIL = "auth_user_email"
+        private const val KEY_USER_NAME = "auth_user_name"
+        private const val KEY_REMEMBER_ME = "auth_remember_me"
+        private const val KEY_REG_NAME = "auth_reg_name"
+        private const val KEY_REG_EMAIL = "auth_reg_email"
+        private const val KEY_REG_SALT = "auth_reg_salt"
+        private const val KEY_REG_HASH = "auth_reg_hash"
     }
 }
