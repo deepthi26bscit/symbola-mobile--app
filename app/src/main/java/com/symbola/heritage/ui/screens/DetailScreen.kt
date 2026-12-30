@@ -1,5 +1,8 @@
 package com.symbola.heritage.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.BorderStroke
@@ -8,6 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,10 +31,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Palette
@@ -39,6 +48,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -60,14 +70,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.symbola.heritage.data.model.HeritageItem
 import com.symbola.heritage.data.repository.HeritageRepository
 import com.symbola.heritage.ui.components.CategoryPill
+import com.symbola.heritage.ui.components.CulturalPatternBackdrop
 import com.symbola.heritage.ui.components.HeritageArtworkMedallion
+import com.symbola.heritage.ui.components.OrnamentalLotusDivider
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DetailScreen(
     itemId: String,
@@ -88,7 +104,10 @@ fun DetailScreen(
 
     val context = LocalContext.current
     val related = remember(item.id) { HeritageRepository.getRelatedItems(item) }
+    val (previousItem, nextItem) = remember(item.id) { HeritageRepository.getAdjacentItems(item) }
     var isSpeaking by remember { mutableStateOf(false) }
+    var showArtworkViewer by remember { mutableStateOf(false) }
+    var copiedFeedback by remember { mutableStateOf(false) }
 
     val tts = remember(context) {
         var instance: TextToSpeech? = null
@@ -122,17 +141,27 @@ fun DetailScreen(
         }
     }
 
-    val shareItem: () -> Unit = {
-        val shareText = buildString {
+    val formattedSummary = remember(item.id) {
+        buildString {
             append("${item.title} (${item.nativeOrAltName})\n")
             append("Origin: ${item.origin} • ${item.eraLabel}\n\n")
-            append("${item.coreMeaning}\n\n")
+            append("Meaning: ${item.coreMeaning}\n\n")
+            append("History: ${item.historicalContext}\n\n")
             append("Discovered via Symbola – Cultural Symbols, Traditions & Heritage from Around the World")
         }
+    }
+
+    val copySummary: () -> Unit = {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(item.title, formattedSummary))
+        copiedFeedback = true
+    }
+
+    val shareItem: () -> Unit = {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, item.title)
-            putExtra(Intent.EXTRA_TEXT, shareText)
+            putExtra(Intent.EXTRA_TEXT, formattedSummary)
         }
         context.startActivity(Intent.createChooser(intent, "Share cultural story"))
     }
@@ -159,9 +188,18 @@ fun DetailScreen(
                         )
                     )
                     .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                CulturalPatternBackdrop(
+                    modifier = Modifier.matchParentSize(),
+                    lineColor = Color(0xFFE5B959).copy(alpha = 0.14f),
+                    accentColor = Color.White.copy(alpha = 0.06f)
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -183,6 +221,19 @@ fun DetailScreen(
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            IconButton(
+                                onClick = copySummary,
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(Color.Black.copy(alpha = 0.28f), CircleShape)
+                            ) {
+                                Icon(
+                                    imageVector = if (copiedFeedback) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                    contentDescription = "Copy details",
+                                    tint = if (copiedFeedback) Color(0xFFF2C86B) else Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                             IconButton(
                                 onClick = {
                                     tts.stop()
@@ -230,11 +281,35 @@ fun DetailScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    HeritageArtworkMedallion(
-                        item = item,
-                        circular = true,
-                        modifier = Modifier.size(172.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(184.dp)
+                            .clickable { showArtworkViewer = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        HeritageArtworkMedallion(
+                            item = item,
+                            circular = true,
+                            modifier = Modifier.size(180.dp)
+                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.Black.copy(alpha = 0.55f),
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(6.dp)
+                                .size(34.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Rounded.ZoomIn,
+                                    contentDescription = "Enlarge artwork",
+                                    tint = Color(0xFFF2C86B),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
                     CategoryPill(category = item.category, darkBackdrop = true)
@@ -243,14 +318,16 @@ fun DetailScreen(
                     Text(
                         text = item.title,
                         style = MaterialTheme.typography.displaySmall,
-                        color = Color(0xFFFAF4EA)
+                        color = Color(0xFFFAF4EA),
+                        textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = item.nativeOrAltName,
                         style = MaterialTheme.typography.bodyMedium,
                         fontStyle = FontStyle.Italic,
-                        color = Color(0xFFF5E6C8).copy(alpha = 0.9f)
+                        color = Color(0xFFF5E6C8).copy(alpha = 0.9f),
+                        textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -557,7 +634,7 @@ fun DetailScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Text(
-                        text = "Connected Heritage",
+                        text = "Connected Cultural Symbols",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.padding(horizontal = 20.dp)
@@ -577,6 +654,217 @@ fun DetailScreen(
                         }
                     }
                 }
+            }
+        }
+
+        // Keywords & Symbolic Associations
+        if (item.tags.isNotEmpty()) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Symbolic Themes & Keywords",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        item.tags.forEach { tag ->
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                            ) {
+                                Text(
+                                    text = "#${tag.replaceFirstChar { it.uppercase() }}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Previous / Next Individual Entry Navigation
+        if (previousItem != null && nextItem != null) {
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    OrnamentalLotusDivider(
+                        modifier = Modifier
+                            .fillMaxWidth(0.6f)
+                            .height(16.dp),
+                        color = MaterialTheme.colorScheme.tertiary
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        AdjacentNavCard(
+                            label = "Previous",
+                            title = previousItem.title,
+                            isNext = false,
+                            onClick = {
+                                tts.stop()
+                                onNavigateToItem(previousItem.id)
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        AdjacentNavCard(
+                            label = "Next",
+                            title = nextItem.title,
+                            isNext = true,
+                            onClick = {
+                                tts.stop()
+                                onNavigateToItem(nextItem.id)
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showArtworkViewer) {
+        ArtworkLightboxDialog(
+            item = item,
+            onDismiss = { showArtworkViewer = false }
+        )
+    }
+}
+
+@Composable
+private fun AdjacentNavCard(
+    label: String,
+    title: String,
+    isNext: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = if (isNext) Arrangement.End else Arrangement.Start
+        ) {
+            if (!isNext) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            Column(horizontalAlignment = if (isNext) Alignment.End else Alignment.Start, modifier = Modifier.weight(1f, fill = false)) {
+                Text(
+                    text = label.uppercase(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (isNext) {
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ArtworkLightboxDialog(
+    item: HeritageItem,
+    onDismiss: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFF14110F).copy(alpha = 0.96f))
+                .clickable(onClick = onDismiss)
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            CulturalPatternBackdrop(
+                modifier = Modifier.fillMaxSize(),
+                lineColor = Color(0xFFE5B959).copy(alpha = 0.14f),
+                accentColor = Color.White.copy(alpha = 0.05f)
+            )
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 24.dp)
+                    .size(44.dp)
+                    .background(Color.White.copy(alpha = 0.14f), CircleShape)
+            ) {
+                Icon(Icons.Rounded.Close, contentDescription = "Close viewer", tint = Color.White)
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                HeritageArtworkMedallion(
+                    item = item,
+                    circular = true,
+                    modifier = Modifier.size(280.dp)
+                )
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = Color(0xFFFAF4EA),
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = "${item.nativeOrAltName} • ${item.origin}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontStyle = FontStyle.Italic,
+                    color = Color(0xFFF2C86B),
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = item.shortTagline,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.85f),
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }

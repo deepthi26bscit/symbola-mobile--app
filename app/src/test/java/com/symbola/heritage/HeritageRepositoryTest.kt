@@ -161,4 +161,16 @@ class HeritageRepositoryTest {
         assertTrue(indian.any { it.id == "peacock_mayura" })
         assertTrue(indian.any { it.id == "ashoka_chakra" })
     }
+
+    @Test
+    fun adjacentItemsWrapCleanlyWithinCategory() {
+        val lotus = HeritageRepository.getItemById("lotus")!!
+        val (prev, next) = HeritageRepository.getAdjacentItems(lotus)
+        assertNotNull(prev)
+        assertNotNull(next)
+        assertTrue(prev!!.id != lotus.id)
+        assertTrue(next!!.id != lotus.id)
+        assertEquals(Category.SYMBOL, prev.category)
+        assertEquals(Category.SYMBOL, next.category)
+    }
 }

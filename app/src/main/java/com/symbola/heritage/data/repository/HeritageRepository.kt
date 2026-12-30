@@ -29,6 +29,19 @@ object HeritageRepository {
     fun getRelatedItems(item: HeritageItem): List<HeritageItem> =
         item.relatedIds.mapNotNull { itemByIdMap[it] }
 
+    fun getAdjacentItems(item: HeritageItem): Pair<HeritageItem?, HeritageItem?> {
+        val list = when (item.category) {
+            Category.SYMBOL -> symbols
+            Category.TRADITION -> traditions
+            Category.HERITAGE -> livingHeritage
+        }.sortedBy { it.title }
+        val index = list.indexOfFirst { it.id == item.id }
+        if (index == -1 || list.size <= 1) return null to null
+        val prev = list[(index - 1 + list.size) % list.size]
+        val next = list[(index + 1) % list.size]
+        return prev to next
+    }
+
     data class CulturalProverb(
         val quote: String,
         val origin: String,
