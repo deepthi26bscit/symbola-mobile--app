@@ -96,3 +96,19 @@ data class AchievementBadge(
     val iconKey: String,
     val requirement: String
 )
+
+enum class ReportStatus(val label: String) {
+    OPEN("Open"),
+    REVIEWED("Reviewed"),
+    RESOLVED("Resolved")
+}
+
+data class AdminReport(
+    val id: String,
+    val title: String,
+    val category: String,
+    val details: String,
+    val createdLabel: String,
+    val relatedItemId: String? = null,
+    val severity: String = "Normal"
+)

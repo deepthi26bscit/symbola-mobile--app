@@ -256,6 +256,11 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                     AdminDashboardScreen(
                         uiState = uiState,
                         onBack = { navController.popBackStack() },
+                        onOpenItem = openDetail,
+                        onMarkReportReviewed = viewModel::markReportReviewed,
+                        onResolveReport = viewModel::resolveReport,
+                        onReopenReport = viewModel::reopenReport,
+                        onAddReport = viewModel::addAdminReport,
                         onChangeAdminPassword = viewModel::changeAdminPassword,
                         onSignOutAdmin = {
                             viewModel.signOutAdmin()

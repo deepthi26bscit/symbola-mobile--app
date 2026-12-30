@@ -122,6 +122,29 @@ class UserPreferences(context: Context) {
             .apply()
     }
 
+    fun getRegisteredUserCount(): Int {
+        val stored = prefs.getInt(KEY_REG_USER_COUNT, 0)
+        return if (stored == 0 && getRegisteredEmail().isNotEmpty()) 1 else stored
+    }
+
+    fun setRegisteredUserCount(count: Int) {
+        prefs.edit().putInt(KEY_REG_USER_COUNT, count.coerceAtLeast(0)).apply()
+    }
+
+    fun getReviewedReportIds(): Set<String> =
+        prefs.getStringSet(KEY_ADMIN_REVIEWED_REPORTS, emptySet())?.toSet() ?: emptySet()
+
+    fun setReviewedReportIds(ids: Set<String>) {
+        prefs.edit().putStringSet(KEY_ADMIN_REVIEWED_REPORTS, ids).apply()
+    }
+
+    fun getResolvedReportIds(): Set<String> =
+        prefs.getStringSet(KEY_ADMIN_RESOLVED_REPORTS, emptySet())?.toSet() ?: emptySet()
+
+    fun setResolvedReportIds(ids: Set<String>) {
+        prefs.edit().putStringSet(KEY_ADMIN_RESOLVED_REPORTS, ids).apply()
+    }
+
     fun clearProgress() {
         val keepOnboarding = isOnboardingDone()
         val keepTheme = getThemeMode()
@@ -135,18 +158,22 @@ class UserPreferences(context: Context) {
         val keepRegMobile = getRegisteredMobile()
         val keepRegSalt = getRegisteredSalt()
         val keepRegHash = getRegisteredHash()
+        val keepRegCount = getRegisteredUserCount()
         val keepAdminEmail = getAdminEmail()
         val keepAdminSalt = getAdminSalt()
         val keepAdminHash = getAdminHash()
         val keepAdminSignedIn = isAdminSignedIn()
         val keepAdminFailed = getAdminFailedAttempts()
         val keepAdminLockedUntil = getAdminLockedUntilMs()
+        val keepReviewedReports = getReviewedReportIds()
+        val keepResolvedReports = getResolvedReportIds()
         prefs.edit().clear().apply()
         setOnboardingDone(keepOnboarding)
         setThemeMode(keepTheme)
         if (keepRegEmail.isNotEmpty()) {
             saveAccountCredentials(keepRegName, keepRegEmail, keepRegMobile, keepRegSalt, keepRegHash)
         }
+        setRegisteredUserCount(keepRegCount)
         if (keepSignedIn) {
             setSignedInSession(keepName, keepEmail, keepMobile, keepRememberMe)
         }
@@ -155,6 +182,8 @@ class UserPreferences(context: Context) {
             setAdminSignedIn(keepAdminSignedIn)
             setAdminLockoutState(keepAdminFailed, keepAdminLockedUntil)
         }
+        setReviewedReportIds(keepReviewedReports)
+        setResolvedReportIds(keepResolvedReports)
     }
 
     companion object {
@@ -177,11 +206,14 @@ class UserPreferences(context: Context) {
         private const val KEY_REG_MOBILE = "auth_reg_mobile"
         private const val KEY_REG_SALT = "auth_reg_salt"
         private const val KEY_REG_HASH = "auth_reg_hash"
+        private const val KEY_REG_USER_COUNT = "auth_reg_user_count"
         private const val KEY_ADMIN_EMAIL = "admin_auth_email"
         private const val KEY_ADMIN_SALT = "admin_auth_salt"
         private const val KEY_ADMIN_HASH = "admin_auth_hash"
         private const val KEY_ADMIN_SIGNED_IN = "admin_auth_signed_in"
         private const val KEY_ADMIN_FAILED_ATTEMPTS = "admin_auth_failed_attempts"
         private const val KEY_ADMIN_LOCKED_UNTIL = "admin_auth_locked_until"
+        private const val KEY_ADMIN_REVIEWED_REPORTS = "admin_reviewed_reports"
+        private const val KEY_ADMIN_RESOLVED_REPORTS = "admin_resolved_reports"
     }
 }

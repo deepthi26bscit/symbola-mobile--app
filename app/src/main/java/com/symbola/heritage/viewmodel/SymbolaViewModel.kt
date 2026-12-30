@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.symbola.heritage.data.auth.AdminAuthManager
 import com.symbola.heritage.data.auth.AuthValidator
+import com.symbola.heritage.data.model.AdminReport
 import com.symbola.heritage.data.model.Category
 import com.symbola.heritage.data.model.HeritageItem
 import com.symbola.heritage.data.model.QuizMode
@@ -12,6 +13,7 @@ import com.symbola.heritage.data.model.Region
 import com.symbola.heritage.data.model.SortOrder
 import com.symbola.heritage.data.model.ThemeMode
 import com.symbola.heritage.data.preferences.UserPreferences
+import com.symbola.heritage.data.repository.AdminAnalytics
 import com.symbola.heritage.data.repository.HeritageRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +47,10 @@ data class SymbolaUiState(
     val adminEmail: String = "",
     val adminFailedAttempts: Int = 0,
     val adminLockedUntilMs: Long = 0L,
+    val registeredUserCount: Int = 0,
+    val adminReports: List<AdminReport> = AdminAnalytics.defaultReports,
+    val reviewedReportIds: Set<String> = emptySet(),
+    val resolvedReportIds: Set<String> = emptySet(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val symbolOfTheDay: HeritageItem = HeritageRepository.getSymbolOfTheDay(),
     val searchQuery: String = "",
@@ -92,6 +98,10 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
             adminEmail = prefs.getAdminEmail(),
             adminFailedAttempts = prefs.getAdminFailedAttempts(),
             adminLockedUntilMs = prefs.getAdminLockedUntilMs(),
+            registeredUserCount = prefs.getRegisteredUserCount(),
+            adminReports = AdminAnalytics.defaultReports,
+            reviewedReportIds = prefs.getReviewedReportIds(),
+            resolvedReportIds = prefs.getResolvedReportIds(),
             themeMode = prefs.getThemeMode(),
             symbolOfTheDay = HeritageRepository.getSymbolOfTheDay(),
             bookmarkedIds = bookmarks,
@@ -130,16 +140,24 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
 
         val normalizedEmail = email.trim().lowercase()
         val normalizedMobile = AuthValidator.normalizeMobileNumber(mobileNumber)
+        val previousEmail = prefs.getRegisteredEmail()
+        val updatedCount = if (previousEmail != normalizedEmail) {
+            prefs.getRegisteredUserCount() + 1
+        } else {
+            prefs.getRegisteredUserCount().coerceAtLeast(1)
+        }
         val salt = AuthValidator.generateSalt()
         val hash = AuthValidator.hashPassword(password, salt)
         prefs.saveAccountCredentials(name, normalizedEmail, normalizedMobile, salt, hash)
+        prefs.setRegisteredUserCount(updatedCount)
         prefs.setSignedInSession(name, normalizedEmail, normalizedMobile, rememberMe)
         _uiState.update {
             it.copy(
                 isSignedIn = true,
                 userDisplayName = name.trim(),
                 userEmail = normalizedEmail,
-                userMobile = normalizedMobile
+                userMobile = normalizedMobile,
+                registeredUserCount = updatedCount
             )
         }
         return null
@@ -320,6 +338,59 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
     fun signOutAdmin() {
         prefs.setAdminSignedIn(false)
         _uiState.update { it.copy(isAdminSignedIn = false) }
+    }
+
+    fun markReportReviewed(reportId: String) {
+        _uiState.update { state ->
+            val updatedReviewed = state.reviewedReportIds + reportId
+            val updatedResolved = state.resolvedReportIds - reportId
+            prefs.setReviewedReportIds(updatedReviewed)
+            prefs.setResolvedReportIds(updatedResolved)
+            state.copy(
+                reviewedReportIds = updatedReviewed,
+                resolvedReportIds = updatedResolved
+            )
+        }
+    }
+
+    fun resolveReport(reportId: String) {
+        _uiState.update { state ->
+            val updatedResolved = state.resolvedReportIds + reportId
+            val updatedReviewed = state.reviewedReportIds - reportId
+            prefs.setResolvedReportIds(updatedResolved)
+            prefs.setReviewedReportIds(updatedReviewed)
+            state.copy(
+                reviewedReportIds = updatedReviewed,
+                resolvedReportIds = updatedResolved
+            )
+        }
+    }
+
+    fun reopenReport(reportId: String) {
+        _uiState.update { state ->
+            val updatedResolved = state.resolvedReportIds - reportId
+            val updatedReviewed = state.reviewedReportIds - reportId
+            prefs.setResolvedReportIds(updatedResolved)
+            prefs.setReviewedReportIds(updatedReviewed)
+            state.copy(
+                reviewedReportIds = updatedReviewed,
+                resolvedReportIds = updatedResolved
+            )
+        }
+    }
+
+    fun addAdminReport(title: String, category: String, details: String, severity: String) {
+        val newReport = AdminReport(
+            id = "rep_custom_${System.currentTimeMillis()}",
+            title = title.trim(),
+            category = category.trim(),
+            details = details.trim(),
+            createdLabel = "Admin Report",
+            severity = severity
+        )
+        _uiState.update { state ->
+            state.copy(adminReports = listOf(newReport) + state.adminReports)
+        }
     }
 
     fun setThemeMode(mode: ThemeMode) {
