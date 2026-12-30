@@ -125,6 +125,20 @@ fun HeritageArtworkMedallion(
                 "kintsugi" -> drawKintsugi(c, r * 0.78f)
                 "endless_knot" -> drawEndlessKnot(c, r * 0.78f)
 
+                // Expanded Encyclopedia Symbols (Tamil, Indian, Asian, African, European & World)
+                "vilakku" -> drawVilakku(c, r * 0.84f)
+                "yazhi" -> drawYazhiEmblem(c, r * 0.82f)
+                "bharatanatyam_mudra" -> drawMudraBloom(c, r * 0.82f)
+                "thirukkural_palm" -> drawPalmLeaf(c, r * 0.82f)
+                "peacock_mayura" -> drawPeacockFeather(c, r * 0.84f)
+                "ashoka_chakra" -> drawDharmaWheel(c, r * 0.80f)
+                "origami_crane" -> drawOrigamiCrane(c, r * 0.84f)
+                "dragon_east_asia" -> drawCloudDragonEmblem(c, r * 0.82f)
+                "adinkra_dwennimmen" -> drawDwennimmen(c, r * 0.80f)
+                "laurel_wreath" -> drawLaurelWreath(c, r * 0.82f)
+                "kaveinga_star" -> drawCompassStar(c, r * 0.84f)
+                "quetzal_feather" -> drawQuetzalPlume(c, r * 0.84f)
+
                 // Traditions
                 "diwali" -> drawDiyaLamp(c, r * 0.85f)
                 "hanami" -> drawSakura(c, r * 0.82f)
@@ -1061,4 +1075,217 @@ private fun DrawScope.drawLatticeScreen(c: Offset, r: Float) {
         drawLine(cedar, Offset(x, top), Offset(x, top + s), strokeWidth = r * 0.05f)
     }
     drawLine(cedar, Offset(left, c.y), Offset(left + s, c.y), strokeWidth = r * 0.06f)
+}
+
+// --- Expanded Encyclopedia Custom Vector Artwork ---
+
+private fun DrawScope.drawVilakku(c: Offset, r: Float) {
+    val brass = Color(0xFFE5B34A)
+    val warm = Color(0xFFFFD875)
+    val flame = Color(0xFFF39C12)
+    drawCircle(flame.copy(alpha = 0.24f), radius = r * 0.34f, center = Offset(c.x, c.y - r * 0.44f))
+    val fPath = Path().apply {
+        moveTo(c.x, c.y - r * 0.76f)
+        cubicTo(c.x + r * 0.20f, c.y - r * 0.42f, c.x + r * 0.14f, c.y - r * 0.20f, c.x, c.y - r * 0.18f)
+        cubicTo(c.x - r * 0.14f, c.y - r * 0.20f, c.x - r * 0.20f, c.y - r * 0.42f, c.x, c.y - r * 0.76f)
+        close()
+    }
+    drawPath(fPath, color = flame)
+    drawCircle(warm, radius = r * 0.06f, center = Offset(c.x, c.y - r * 0.34f))
+    drawArc(brass, 0f, 180f, true, Offset(c.x - r * 0.42f, c.y - r * 0.24f), Size(r * 0.84f, r * 0.38f))
+    drawLine(brass, Offset(c.x, c.y - r * 0.02f), Offset(c.x, c.y + r * 0.56f), strokeWidth = r * 0.11f, cap = StrokeCap.Round)
+    drawRoundRect(brass, Offset(c.x - r * 0.36f, c.y + r * 0.52f), Size(r * 0.72f, r * 0.14f), CornerRadius(r * 0.06f))
+    drawRoundRect(warm, Offset(c.x - r * 0.48f, c.y + r * 0.64f), Size(r * 0.96f, r * 0.11f), CornerRadius(r * 0.05f))
+}
+
+private fun DrawScope.drawYazhiEmblem(c: Offset, r: Float) {
+    val gold = Color(0xFFE5B34A)
+    val terracotta = Color(0xFFD96444)
+    drawArc(gold, 180f, 180f, false, Offset(c.x - r * 0.72f, c.y - r * 0.72f), Size(r * 1.44f, r * 1.44f), style = Stroke(r * 0.10f, cap = StrokeCap.Round))
+    drawCircle(terracotta, radius = r * 0.42f, center = Offset(c.x, c.y - r * 0.06f))
+    for (i in 0 until 8) {
+        rotate(i * 45f, pivot = Offset(c.x, c.y - r * 0.06f)) {
+            drawOval(gold, Offset(c.x - r * 0.07f, c.y - r * 0.62f), Size(r * 0.14f, r * 0.24f))
+        }
+    }
+    drawCircle(Color(0xFFFAF1DF), radius = r * 0.14f, center = Offset(c.x, c.y - r * 0.06f))
+    drawRoundRect(gold, Offset(c.x - r * 0.58f, c.y + r * 0.48f), Size(r * 1.16f, r * 0.18f), CornerRadius(r * 0.05f))
+}
+
+private fun DrawScope.drawMudraBloom(c: Offset, r: Float) {
+    val maroon = Color(0xFFCE4C60)
+    val gold = Color(0xFFE5B959)
+    val cream = Color(0xFFF7E7DA)
+    val angles = listOf(-48f, -24f, 0f, 24f, 48f)
+    angles.forEachIndexed { idx, a ->
+        rotate(a, pivot = Offset(c.x, c.y + r * 0.42f)) {
+            val len = if (idx == 2) r * 0.94f else if (idx == 1 || idx == 3) r * 0.84f else r * 0.68f
+            drawLine(cream, Offset(c.x, c.y + r * 0.42f), Offset(c.x, c.y + r * 0.42f - len), strokeWidth = r * 0.11f, cap = StrokeCap.Round)
+            drawCircle(maroon, radius = r * 0.065f, center = Offset(c.x, c.y + r * 0.42f - len))
+        }
+    }
+    drawCircle(cream, radius = r * 0.26f, center = Offset(c.x, c.y + r * 0.34f))
+    drawCircle(maroon, radius = r * 0.11f, center = Offset(c.x, c.y + r * 0.34f))
+    drawCircle(gold, radius = r * 0.26f, center = Offset(c.x, c.y + r * 0.34f), style = Stroke(r * 0.04f))
+}
+
+private fun DrawScope.drawPalmLeaf(c: Offset, r: Float) {
+    val leaf = Color(0xFFD9B273)
+    val ink = Color(0xFF2B2118)
+    val gold = Color(0xFFE5B959)
+    drawRoundRect(leaf.copy(alpha = 0.72f), Offset(c.x - r * 0.82f, c.y - r * 0.26f), Size(r * 1.64f, r * 0.46f), CornerRadius(r * 0.08f))
+    drawRoundRect(leaf, Offset(c.x - r * 0.82f, c.y - r * 0.12f), Size(r * 1.64f, r * 0.48f), CornerRadius(r * 0.08f))
+    drawCircle(ink, radius = r * 0.07f, center = Offset(c.x - r * 0.56f, c.y + r * 0.12f))
+    drawCircle(ink, radius = r * 0.07f, center = Offset(c.x + r * 0.56f, c.y + r * 0.12f))
+    for (dy in listOf(-0.01f, 0.12f, 0.25f)) {
+        drawLine(ink.copy(alpha = 0.75f), Offset(c.x - r * 0.36f, c.y + r * dy), Offset(c.x + r * 0.36f, c.y + r * dy), strokeWidth = r * 0.035f, cap = StrokeCap.Round)
+    }
+    drawLine(gold, Offset(c.x - r * 0.62f, c.y - r * 0.56f), Offset(c.x + r * 0.44f, c.y + r * 0.56f), strokeWidth = r * 0.07f, cap = StrokeCap.Round)
+}
+
+private fun DrawScope.drawPeacockFeather(c: Offset, r: Float) {
+    val teal = Color(0xFF28969E)
+    val emerald = Color(0xFF39A875)
+    val indigo = Color(0xFF1E3F73)
+    val gold = Color(0xFFE5B34A)
+    drawLine(gold, Offset(c.x, c.y + r * 0.80f), Offset(c.x, c.y - r * 0.36f), strokeWidth = r * 0.06f, cap = StrokeCap.Round)
+    drawOval(emerald.copy(alpha = 0.85f), Offset(c.x - r * 0.44f, c.y - r * 0.78f), Size(r * 0.88f, r * 1.12f))
+    drawOval(gold, Offset(c.x - r * 0.30f, c.y - r * 0.62f), Size(r * 0.60f, r * 0.76f))
+    drawOval(teal, Offset(c.x - r * 0.20f, c.y - r * 0.52f), Size(r * 0.40f, r * 0.52f))
+    drawCircle(indigo, radius = r * 0.14f, center = Offset(c.x, c.y - r * 0.28f))
+    drawCircle(Color(0xFFFAF2E4).copy(alpha = 0.75f), radius = r * 0.045f, center = Offset(c.x - r * 0.05f, c.y - r * 0.33f))
+}
+
+private fun DrawScope.drawDharmaWheel(c: Offset, r: Float) {
+    val navy = Color(0xFF6690D9)
+    val gold = Color(0xFFE5B959)
+    drawCircle(color = navy, radius = r * 0.82f, center = c, style = Stroke(width = r * 0.11f))
+    drawCircle(color = gold, radius = r * 0.20f, center = c)
+    for (i in 0 until 24) {
+        val a = (i * 15f) * PI.toFloat() / 180f
+        drawLine(
+            color = if (i % 2 == 0) gold else navy,
+            start = Offset(c.x + cos(a) * r * 0.20f, c.y + sin(a) * r * 0.20f),
+            end = Offset(c.x + cos(a) * r * 0.78f, c.y + sin(a) * r * 0.78f),
+            strokeWidth = r * 0.032f
+        )
+    }
+}
+
+private fun DrawScope.drawOrigamiCrane(c: Offset, r: Float) {
+    val crimson = Color(0xFFE05344)
+    val cream = Color(0xFFFAF2E4)
+    val gold = Color(0xFFE5B959)
+    val wingL = Path().apply {
+        moveTo(c.x - r * 0.08f, c.y + r * 0.08f)
+        lineTo(c.x - r * 0.78f, c.y - r * 0.44f)
+        lineTo(c.x + r * 0.06f, c.y - r * 0.18f)
+        close()
+    }
+    drawPath(wingL, color = cream.copy(alpha = 0.88f))
+    val body = Path().apply {
+        moveTo(c.x - r * 0.34f, c.y + r * 0.18f)
+        lineTo(c.x + r * 0.12f, c.y - r * 0.14f)
+        lineTo(c.x + r * 0.36f, c.y + r * 0.26f)
+        close()
+    }
+    drawPath(body, color = crimson)
+    val wingR = Path().apply {
+        moveTo(c.x - r * 0.06f, c.y + r * 0.12f)
+        lineTo(c.x + r * 0.56f, c.y - r * 0.62f)
+        lineTo(c.x + r * 0.22f, c.y + r * 0.18f)
+        close()
+    }
+    drawPath(wingR, color = cream)
+    drawLine(crimson, Offset(c.x - r * 0.28f, c.y + r * 0.14f), Offset(c.x - r * 0.52f, c.y - r * 0.58f), strokeWidth = r * 0.08f, cap = StrokeCap.Round)
+    drawLine(gold, Offset(c.x - r * 0.52f, c.y - r * 0.58f), Offset(c.x - r * 0.70f, c.y - r * 0.48f), strokeWidth = r * 0.07f, cap = StrokeCap.Round)
+    drawLine(crimson, Offset(c.x + r * 0.32f, c.y + r * 0.24f), Offset(c.x + r * 0.78f, c.y - r * 0.16f), strokeWidth = r * 0.07f, cap = StrokeCap.Round)
+}
+
+private fun DrawScope.drawCloudDragonEmblem(c: Offset, r: Float) {
+    val jade = Color(0xFF42B38D)
+    val gold = Color(0xFFE5B34A)
+    val crimson = Color(0xFFD94A38)
+    val body = Path().apply {
+        moveTo(c.x - r * 0.68f, c.y + r * 0.36f)
+        cubicTo(c.x - r * 0.34f, c.y - r * 0.76f, c.x + r * 0.22f, c.y + r * 0.72f, c.x + r * 0.62f, c.y - r * 0.28f)
+    }
+    drawPath(body, color = crimson, style = Stroke(width = r * 0.22f, cap = StrokeCap.Round))
+    drawPath(body, color = gold, style = Stroke(width = r * 0.06f, cap = StrokeCap.Round))
+    drawCircle(gold, radius = r * 0.16f, center = Offset(c.x + r * 0.22f, c.y - r * 0.42f))
+    drawCircle(jade, radius = r * 0.08f, center = Offset(c.x + r * 0.22f, c.y - r * 0.42f))
+}
+
+private fun DrawScope.drawDwennimmen(c: Offset, r: Float) {
+    val gold = Color(0xFFE5B34A)
+    val stroke = r * 0.12f
+    drawLine(gold, Offset(c.x, c.y - r * 0.72f), Offset(c.x, c.y + r * 0.72f), strokeWidth = stroke, cap = StrokeCap.Round)
+    drawLine(gold, Offset(c.x - r * 0.72f, c.y), Offset(c.x + r * 0.72f, c.y), strokeWidth = stroke, cap = StrokeCap.Round)
+    for (dx in listOf(-1f, 1f)) {
+        for (dy in listOf(-1f, 1f)) {
+            drawCircle(
+                color = gold,
+                radius = r * 0.24f,
+                center = Offset(c.x + dx * r * 0.38f, c.y + dy * r * 0.38f),
+                style = Stroke(width = stroke * 0.85f)
+            )
+        }
+    }
+}
+
+private fun DrawScope.drawLaurelWreath(c: Offset, r: Float) {
+    val olive = Color(0xFF6BB074)
+    val gold = Color(0xFFE5B959)
+    for (dir in listOf(-1f, 1f)) {
+        for (i in 0 until 6) {
+            val rad = (if (dir > 0) (-55f + i * 22f) else (235f - i * 22f)) * PI.toFloat() / 180f
+            val lx = c.x + cos(rad) * r * 0.64f
+            val ly = c.y + sin(rad) * r * 0.64f
+            rotate(rad * 180f / PI.toFloat() + 90f, pivot = Offset(lx, ly)) {
+                drawOval(if (i % 2 == 0) olive else gold, Offset(lx - r * 0.13f, ly - r * 0.08f), Size(r * 0.26f, r * 0.16f))
+            }
+        }
+    }
+    drawCircle(gold, radius = r * 0.09f, center = Offset(c.x, c.y + r * 0.68f))
+}
+
+private fun DrawScope.drawCompassStar(c: Offset, r: Float) {
+    val gold = Color(0xFFF2C86B)
+    val aqua = Color(0xFF39B5C0)
+    drawCircle(aqua.copy(alpha = 0.55f), radius = r * 0.78f, center = c, style = Stroke(r * 0.05f))
+    for (i in 0 until 8) {
+        rotate(i * 45f, pivot = c) {
+            val len = if (i % 2 == 0) r * 0.88f else r * 0.54f
+            val starRay = Path().apply {
+                moveTo(c.x - r * 0.10f, c.y)
+                lineTo(c.x, c.y - len)
+                lineTo(c.x + r * 0.10f, c.y)
+                close()
+            }
+            drawPath(starRay, color = if (i % 2 == 0) gold else aqua)
+        }
+    }
+    drawCircle(Color(0xFFFAF2E4), radius = r * 0.14f, center = c)
+}
+
+private fun DrawScope.drawQuetzalPlume(c: Offset, r: Float) {
+    val emerald = Color(0xFF2FA87C)
+    val crimson = Color(0xFFD94343)
+    val gold = Color(0xFFE5B959)
+    for (dx in listOf(-0.26f, 0f, 0.26f)) {
+        val path = Path().apply {
+            moveTo(c.x + r * dx * 0.2f, c.y + r * 0.76f)
+            cubicTo(
+                c.x + r * (dx - 0.18f),
+                c.y + r * 0.12f,
+                c.x + r * (dx + 0.18f),
+                c.y - r * 0.34f,
+                c.x + r * dx * 1.1f,
+                c.y - r * (0.76f - kotlin.math.abs(dx) * 0.45f)
+            )
+        }
+        drawPath(path, color = if (dx == 0f) gold else emerald, style = Stroke(width = r * 0.15f, cap = StrokeCap.Round))
+    }
+    drawCircle(crimson, radius = r * 0.16f, center = Offset(c.x, c.y + r * 0.34f))
+    drawCircle(gold, radius = r * 0.08f, center = Offset(c.x, c.y + r * 0.34f))
 }

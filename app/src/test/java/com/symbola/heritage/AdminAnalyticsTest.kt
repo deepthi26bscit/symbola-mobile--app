@@ -31,7 +31,8 @@ class AdminAnalyticsTest {
         assertEquals(1, snapshot.reviewedReports)
         assertEquals(1, snapshot.resolvedReports)
 
-        assertEquals(50, snapshot.exploredPercent)
+        val expectedExploredPercent = ((23 * 100f) / HeritageRepository.allItems.size).toInt()
+        assertEquals(expectedExploredPercent, snapshot.exploredPercent)
 
         val categorySum = snapshot.categoryBreakdowns.sumOf { it.count }
         assertEquals(HeritageRepository.allItems.size, categorySum)

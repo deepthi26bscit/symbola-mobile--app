@@ -12,9 +12,9 @@ import java.util.Calendar
 
 object HeritageRepository {
 
-    val allItems: List<HeritageItem> = symbolItems + traditionItems + heritageItems
+    val allItems: List<HeritageItem> = symbolItems + encyclopediaExtraSymbols + traditionItems + heritageItems
 
-    val symbols: List<HeritageItem> = symbolItems
+    val symbols: List<HeritageItem> = symbolItems + encyclopediaExtraSymbols
     val traditions: List<HeritageItem> = traditionItems
     val livingHeritage: List<HeritageItem> = heritageItems
 
@@ -44,6 +44,50 @@ object HeritageRepository {
         val filterCategory: Category? = null,
         val searchQuery: String = ""
     )
+
+    enum class EncyclopediaCollection(val label: String, val description: String, val accentHex: Long) {
+        ALL("All", "Complete global cultural symbols encyclopedia", 0xFF9E3E2A),
+        TAMIL("Tamil", "Sangam, Dravidian & Tamil Nadu icons", 0xFFB86B22),
+        INDIAN("Indian", "Sacred lotus, dharmic & pan-Indian emblems", 0xFF8E2434),
+        ASIAN("Asian", "East, South & Southeast Asian heritage symbols", 0xFF214A7A),
+        AFRICAN("African", "Egyptian, Akan Adinkra & continental icons", 0xFFC48F2A),
+        EUROPEAN("European", "Celtic, Nordic & Mediterranean emblems", 0xFF2D5A43),
+        WORLD("Other World", "Middle East, Americas & Pacific wayfinding", 0xFF1E4D4E)
+    }
+
+    private val tamilSymbolIds = setOf("vilakku", "yazhi", "bharatanatyam_mudra", "thirukkural_palm", "kolam_star", "peacock_mayura")
+    private val indianSymbolIds = setOf("lotus", "kolam_star", "mandala", "endless_knot", "peacock_mayura", "ashoka_chakra", "vilakku", "yazhi", "bharatanatyam_mudra", "thirukkural_palm")
+
+    fun getSymbolsForCollection(
+        collection: EncyclopediaCollection,
+        query: String = "",
+        sortOrder: SortOrder = SortOrder.ALPHABETICAL
+    ): List<HeritageItem> {
+        val base = when (collection) {
+            EncyclopediaCollection.ALL -> symbols
+            EncyclopediaCollection.TAMIL -> symbols.filter { it.id in tamilSymbolIds }
+            EncyclopediaCollection.INDIAN -> symbols.filter { it.id in indianSymbolIds }
+            EncyclopediaCollection.ASIAN -> symbols.filter { it.region == Region.ASIA }
+            EncyclopediaCollection.AFRICAN -> symbols.filter { it.region == Region.AFRICA }
+            EncyclopediaCollection.EUROPEAN -> symbols.filter { it.region == Region.EUROPE }
+            EncyclopediaCollection.WORLD -> symbols.filter {
+                it.region == Region.AMERICAS || it.region == Region.MIDDLE_EAST || it.region == Region.OCEANIA
+            }
+        }
+        val trimmed = query.trim().lowercase()
+        val filtered = if (trimmed.isEmpty()) base else base.filter { item ->
+            item.title.lowercase().contains(trimmed) ||
+                item.nativeOrAltName.lowercase().contains(trimmed) ||
+                item.origin.lowercase().contains(trimmed) ||
+                item.shortTagline.lowercase().contains(trimmed) ||
+                item.tags.any { it.lowercase().contains(trimmed) }
+        }
+        return when (sortOrder) {
+            SortOrder.ALPHABETICAL -> filtered.sortedBy { it.title }
+            SortOrder.REGION -> filtered.sortedWith(compareBy({ it.region.label }, { it.title }))
+            SortOrder.OLDEST -> filtered.sortedWith(compareBy({ it.sortYear }, { it.title }))
+        }
+    }
 
     fun getFeaturedSymbols(limit: Int = 6): List<HeritageItem> {
         val preferredIds = listOf("lotus", "ankh", "sankofa", "torii", "mandala", "kintsugi", "koru", "nazar")

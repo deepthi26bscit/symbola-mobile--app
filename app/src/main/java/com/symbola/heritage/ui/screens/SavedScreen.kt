@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.LocalLibrary
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
@@ -70,6 +71,7 @@ fun SavedScreen(
     onResetProgress: () -> Unit,
     onOpenExplore: () -> Unit,
     onOpenDashboard: () -> Unit,
+    onOpenEncyclopedia: () -> Unit,
     onOpenLogin: () -> Unit,
     onOpenAdminPortal: () -> Unit,
     onSignOut: () -> Unit
@@ -314,6 +316,12 @@ fun SavedScreen(
                     }
                 }
 
+                SettingsRow(
+                    icon = Icons.AutoMirrored.Rounded.MenuBook,
+                    title = "Cultural Symbols Encyclopedia",
+                    subtitle = "${HeritageRepository.symbols.size} Tamil, Indian, Asian, African, European & world symbols",
+                    onClick = onOpenEncyclopedia
+                )
                 SettingsRow(
                     icon = Icons.Rounded.Dashboard,
                     title = "Open User Dashboard",

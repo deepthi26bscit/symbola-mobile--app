@@ -74,7 +74,7 @@ class HeritageRepositoryTest {
 
         val symbolResults = HeritageRepository.filterItems("", Category.SYMBOL, null, SortOrder.OLDEST)
         assertTrue(symbolResults.all { it.category == Category.SYMBOL })
-        assertEquals("ankh", symbolResults.first().id)
+        assertEquals("dragon_east_asia", symbolResults.first().id)
 
         val oceania = HeritageRepository.filterItems("", null, Region.OCEANIA, SortOrder.ALPHABETICAL)
         assertTrue(oceania.any { it.id == "koru" })
@@ -136,5 +136,29 @@ class HeritageRepositoryTest {
         val popular = HeritageRepository.getPopularTopicCategories()
         assertTrue(popular.size >= 6)
         assertTrue(popular.all { it.count > 0 })
+    }
+
+    @Test
+    fun encyclopediaCoversTamilIndianAsianAfricanEuropeanAndWorld() {
+        assertTrue(
+            "Expected at least 36 symbols in the encyclopedia",
+            HeritageRepository.symbols.size >= 36
+        )
+        HeritageRepository.EncyclopediaCollection.entries.forEach { collection ->
+            val items = HeritageRepository.getSymbolsForCollection(collection)
+            assertTrue(
+                "Collection ${collection.label} should not be empty",
+                items.isNotEmpty()
+            )
+            assertTrue(items.all { it.category == Category.SYMBOL })
+        }
+        val tamil = HeritageRepository.getSymbolsForCollection(HeritageRepository.EncyclopediaCollection.TAMIL)
+        assertTrue(tamil.any { it.id == "vilakku" })
+        assertTrue(tamil.any { it.id == "yazhi" })
+        assertTrue(tamil.any { it.id == "thirukkural_palm" })
+
+        val indian = HeritageRepository.getSymbolsForCollection(HeritageRepository.EncyclopediaCollection.INDIAN)
+        assertTrue(indian.any { it.id == "peacock_mayura" })
+        assertTrue(indian.any { it.id == "ashoka_chakra" })
     }
 }

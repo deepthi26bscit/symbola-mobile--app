@@ -4,8 +4,14 @@ A modern, offline-first **Android Jetpack Compose (Material 3)** application ded
 
 ## Highlights & Features
 
-- **46 Curated Cultural Entries (100% Offline)**
-  - **24 Cultural Symbols**: Sacred Lotus, Yin & Yang, Ankh, Torii Gate, Nazar, Hamsa, Sankofa, Triquetra, Koru, Dreamcatcher, Chakana, Ouroboros, Rangoli & Kolam Star, Daruma, Eye of Horus, Fleur-de-lis, Ensō Circle, Cosmic Mandala, Tree of Life, Gye Nyame, Winged Scarab, Kente Royal Weave, Kintsugi, and Endless Knot.
+- **58 Curated Cultural Entries (100% Offline)**
+  - **36 Cultural Symbols Encyclopedia** (with dedicated `All`, `Tamil`, `Indian`, `Asian`, `African`, `European` & `Other World` collection tabs, search, and sorting):
+    - **Tamil Heritage**: Kuthu Vilakku, Temple Yazhi, Alapadma Lotus Mudra, Olai Chuvadi Manuscript, Rangoli & Kolam Star.
+    - **Indian**: Sacred Lotus, Sacred Peacock (Mayura), Dharma Chakra Wheel, Cosmic Mandala, Endless Knot.
+    - **Asian**: Yin & Yang, Torii Gate, Daruma Doll, Ensō Circle, Kintsugi, Paper Crane (Orizuru), Auspicious Cloud Dragon.
+    - **African**: Ankh, Sankofa, Eye of Horus, Gye Nyame, Winged Scarab, Kente Royal Weave, Dwennimmen (Ram's Horns).
+    - **European**: Triquetra, Ouroboros, Fleur-de-lis, Tree of Life, Greek Laurel Wreath.
+    - **Other World**: Evil Eye (Nazar), Hamsa Hand, Koru, Dreamcatcher, Chakana, Polynesian Compass Star (Kaveinga), Quetzal Plume Crest.
   - **12 World Traditions & Festivals**: Diwali, Hanami, Día de los Muertos, Lunar New Year, Nowruz, Inti Raymi, Timkat, Holi, Obon, Mid-Autumn Festival, Waitangi Day & Kapa Haka, and Songkran.
   - **10 Living Heritage Crafts & Wonders**: Moroccan Zellige, Indian Hand Block Printing, Mexican Talavera, Scottish Tartan, Japanese Tea Ceremony, Balinese Subak, West African Griot Tradition, Georgian Polyphonic Singing, Persian Carpet Weaving, and Kyoto Machiya.
 - **Responsive Modern Home Screen & Dedicated User Dashboard**: Ornamental vector mandala & Zellige masthead backdrop, frosted search bar, swipeable 3-card *Cultural Spotlight* carousel, **User Dashboard** (personalized greeting, explored progress ring, **live inline search**, **Featured Cultural Symbols**, **Recently Viewed Topics** with clear-history action, and **Popular Categories** grid), *World Heritage Region* watermark cards, **Proverbs & Living Wisdom** strip, and adaptive phone/tablet layouts (`BoxWithConstraints`).

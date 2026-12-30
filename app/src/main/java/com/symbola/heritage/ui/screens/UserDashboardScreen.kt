@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
@@ -91,6 +92,7 @@ fun UserDashboardScreen(
     onClearRecentlyViewed: () -> Unit,
     onOpenCategory: (Category?) -> Unit,
     onOpenSearchInAtlas: (String) -> Unit,
+    onOpenEncyclopedia: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenCompare: () -> Unit,
@@ -254,9 +256,9 @@ fun UserDashboardScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             SectionHeader(
                                 title = "Featured Cultural Symbols",
-                                subtitle = "Curated icons from six world regions",
-                                actionLabel = "See all",
-                                onActionClick = { onOpenCategory(Category.SYMBOL) },
+                                subtitle = "Tamil, Indian, Asian, African & world icons",
+                                actionLabel = "Encyclopedia",
+                                onActionClick = onOpenEncyclopedia,
                                 modifier = Modifier.padding(horizontal = horizontalPadding)
                             )
                             LazyRow(
@@ -382,6 +384,9 @@ fun UserDashboardScreen(
                                 subtitle = "Explore more ways to learn"
                             )
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                item {
+                                    QuickNavChip(Icons.AutoMirrored.Rounded.MenuBook, "Encyclopedia", onOpenEncyclopedia)
+                                }
                                 item {
                                     QuickNavChip(Icons.Rounded.Explore, "Atlas") { onOpenCategory(null) }
                                 }

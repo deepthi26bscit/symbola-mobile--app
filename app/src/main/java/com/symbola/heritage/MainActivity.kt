@@ -35,6 +35,7 @@ import com.symbola.heritage.ui.screens.AdminDashboardScreen
 import com.symbola.heritage.ui.screens.AdminLoginScreen
 import com.symbola.heritage.ui.screens.CompareScreen
 import com.symbola.heritage.ui.screens.DetailScreen
+import com.symbola.heritage.ui.screens.EncyclopediaScreen
 import com.symbola.heritage.ui.screens.ExploreScreen
 import com.symbola.heritage.ui.screens.HomeScreen
 import com.symbola.heritage.ui.screens.LoginScreen
@@ -54,6 +55,7 @@ private sealed class ScreenRoute(val route: String) {
     data object AdminLogin : ScreenRoute("admin_login")
     data object AdminDashboard : ScreenRoute("admin_dashboard")
     data object UserDashboard : ScreenRoute("user_dashboard")
+    data object Encyclopedia : ScreenRoute("encyclopedia")
     data object Home : ScreenRoute("home")
     data object Explore : ScreenRoute("explore")
     data object Timeline : ScreenRoute("timeline")
@@ -273,6 +275,15 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                     )
                 }
 
+                composable(ScreenRoute.Encyclopedia.route) {
+                    EncyclopediaScreen(
+                        bookmarkedIds = uiState.bookmarkedIds,
+                        onBack = { navController.popBackStack() },
+                        onItemClick = openDetail,
+                        onToggleBookmark = viewModel::toggleBookmark
+                    )
+                }
+
                 composable(ScreenRoute.UserDashboard.route) {
                     UserDashboardScreen(
                         uiState = uiState,
@@ -296,6 +307,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                             viewModel.updateSearchQuery(query)
                             navigateToTab(ScreenRoute.Explore.route)
                         },
+                        onOpenEncyclopedia = { navController.navigate(ScreenRoute.Encyclopedia.route) },
                         onOpenTimeline = { navigateToTab(ScreenRoute.Timeline.route) },
                         onOpenQuiz = { navigateToTab(ScreenRoute.Quiz.route) },
                         onOpenCompare = { navController.navigate(ScreenRoute.Compare.createRoute("lotus")) },
@@ -322,6 +334,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                             navigateToTab(ScreenRoute.Explore.route)
                         },
                         onOpenDashboard = { navController.navigate(ScreenRoute.UserDashboard.route) },
+                        onOpenEncyclopedia = { navController.navigate(ScreenRoute.Encyclopedia.route) },
                         onOpenQuiz = { navigateToTab(ScreenRoute.Quiz.route) },
                         onOpenTimeline = { navigateToTab(ScreenRoute.Timeline.route) },
                         onOpenCompare = { navController.navigate(ScreenRoute.Compare.createRoute("lotus")) },
@@ -366,6 +379,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onResetProgress = viewModel::resetAllProgress,
                         onOpenExplore = { navigateToTab(ScreenRoute.Explore.route) },
                         onOpenDashboard = { navController.navigate(ScreenRoute.UserDashboard.route) },
+                        onOpenEncyclopedia = { navController.navigate(ScreenRoute.Encyclopedia.route) },
                         onOpenLogin = { navController.navigate(ScreenRoute.Login.route) },
                         onOpenAdminPortal = {
                             if (uiState.isAdminSignedIn) {

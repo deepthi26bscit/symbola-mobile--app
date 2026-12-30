@@ -117,6 +117,7 @@ fun HomeScreen(
     onOpenExplore: (Category?, Region?) -> Unit,
     onOpenSearchWithQuery: (String) -> Unit,
     onOpenDashboard: () -> Unit,
+    onOpenEncyclopedia: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenCompare: () -> Unit,
@@ -293,9 +294,9 @@ fun HomeScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         SectionHeader(
                             title = "Sacred Symbols in Focus",
-                            subtitle = "Illustrated stories behind iconic forms",
-                            actionLabel = "All 24",
-                            onActionClick = { onOpenExplore(Category.SYMBOL, null) },
+                            subtitle = "Tamil, Indian & world illustrated icons",
+                            actionLabel = "Encyclopedia",
+                            onActionClick = onOpenEncyclopedia,
                             modifier = Modifier.padding(horizontal = horizontalPadding)
                         )
                         LazyRow(
@@ -556,8 +557,8 @@ private fun HomeCulturalHeroHeader(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                HeroMiniChip("24 Symbols", Modifier.weight(1f))
-                HeroMiniChip("12 Traditions", Modifier.weight(1f))
+                HeroMiniChip("${HeritageRepository.symbols.size} Symbols", Modifier.weight(1f))
+                HeroMiniChip("${HeritageRepository.traditions.size} Traditions", Modifier.weight(1f))
                 HeroMiniChip("$exploredCount/$totalCount Explored", Modifier.weight(1f))
             }
         }
