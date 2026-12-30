@@ -220,4 +220,23 @@ class HeritageRepositoryTest {
         assertTrue(HeritageRepository.getIndianCultureItems(HeritageRepository.IndianCultureCategory.DANCE).any { it.id == "kathakali_mask" })
         assertTrue(HeritageRepository.getIndianCultureItems(HeritageRepository.IndianCultureCategory.FESTIVALS).any { it.id == "navratri_garba" })
     }
+
+    @Test
+    fun globalCultureDirectoryCoversAllRegionsAndValidReferences() {
+        assertTrue(HeritageRepository.worldCountries.size >= 20)
+        Region.entries.forEach { region ->
+            val inRegion = HeritageRepository.getCountriesForRegion(region)
+            assertTrue("Region ${region.label} should have countries", inRegion.isNotEmpty())
+        }
+        HeritageRepository.worldCountries.forEach { country ->
+            assertNotNull("Missing hero item ${country.heroItemId} for ${country.countryName}", HeritageRepository.getItemById(country.heroItemId))
+            assertTrue("${country.countryName} greeting blank", country.greeting.isNotBlank())
+            assertTrue("${country.countryName} has no items", country.itemIds.isNotEmpty())
+            country.itemIds.forEach { itemId ->
+                assertNotNull("Country ${country.countryName} references missing item '$itemId'", HeritageRepository.getItemById(itemId))
+            }
+        }
+        val japanMatches = HeritageRepository.getCountriesForRegion(query = "torii")
+        assertTrue(japanMatches.any { it.id == "japan" })
+    }
 }

@@ -75,6 +75,7 @@ fun SavedScreen(
     onOpenEncyclopedia: () -> Unit,
     onOpenTamilNadu: () -> Unit,
     onOpenIndianCulture: () -> Unit,
+    onOpenGlobalCulture: () -> Unit,
     onOpenLogin: () -> Unit,
     onOpenAdminPortal: () -> Unit,
     onSignOut: () -> Unit
@@ -319,6 +320,12 @@ fun SavedScreen(
                     }
                 }
 
+                SettingsRow(
+                    icon = Icons.Rounded.Public,
+                    title = "Global Culture Explorer",
+                    subtitle = "${HeritageRepository.worldCountries.size} countries across 6 world regions",
+                    onClick = onOpenGlobalCulture
+                )
                 SettingsRow(
                     icon = Icons.Rounded.AutoAwesome,
                     title = "Indian Cultural Heritage",

@@ -4,7 +4,8 @@ A modern, offline-first **Android Jetpack Compose (Material 3)** application ded
 
 ## Highlights & Features
 
-- **79 Curated Cultural Entries (100% Offline)**
+- **87 Curated Cultural Entries (100% Offline)**
+  - **Global Culture Explorer** (20 countries across 6 world regions — India, Japan, China, South Korea, Thailand, Egypt, Ghana, Ethiopia, Morocco, Turkey, Iran, Greece, Italy, Norway & Nordic, Scotland & Ireland, Mexico, Peru, Brazil, Australia, and Aotearoa/New Zealand — with local greetings, country cards, search, region filters, and interactive bottom sheets linking directly to symbols & traditions).
   - **Indian Cultural Categories Hub** (6 categories: **National Symbols**, **Traditional Clothing**, **Food & Cuisine**, **Music**, **Dance**, and **Festivals** — Royal Bengal Tiger, Sacred Banyan Tree, Banarasi Silk, Indian Kurta & Sherwani, Traditional Thali, Masala Chai, Sitar & Raga, Tabla & Tala, Kathak, Kathakali, Onam & Navratri Garba alongside classic pan-Indian icons).
   - **Tamil Nadu Heritage Hub** (15 featured entries across 5 filter tabs):
     - **Temples**: Brihadeeswarar Temple (UNESCO, Thanjavur), Meenakshi Amman Temple (Madurai).

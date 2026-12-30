@@ -164,6 +164,16 @@ fun HeritageArtworkMedallion(
                 "onam_sadya" -> drawPookalam(c, r * 0.82f)
                 "navratri_garba" -> drawDandiyaGarba(c, r * 0.84f)
 
+                // Global Culture Country Entries
+                "hanbok_korea" -> drawHanbok(c, r * 0.84f)
+                "carnival_samba" -> drawCarnivalPlume(c, r * 0.84f)
+                "venetian_mask" -> drawVenetianMask(c, r * 0.84f)
+                "aboriginal_dot_art" -> drawDotArtSongline(c, r * 0.84f)
+                "whirling_dervish" -> drawSemaSkirt(c, r * 0.84f)
+                "olympic_flame" -> drawOlympicTorch(c, r * 0.86f)
+                "pyramids_giza" -> drawGizaPyramids(c, r * 0.86f)
+                "viking_knotwork" -> drawRunestoneKnot(c, r * 0.84f)
+
                 // Traditions
                 "diwali" -> drawDiyaLamp(c, r * 0.85f)
                 "hanami" -> drawSakura(c, r * 0.82f)
@@ -1802,4 +1812,225 @@ private fun DrawScope.drawDandiyaGarba(c: Offset, r: Float) {
     // Central glowing spark
     drawCircle(Color(0xFFFFF2B2), radius = r * 0.18f, center = c)
     drawCircle(magenta, radius = r * 0.09f, center = c)
+}
+
+// --- Global Culture Country Bespoke Vector Artwork ---
+
+private fun DrawScope.drawHanbok(c: Offset, r: Float) {
+    val rose = Color(0xFFD9647E)
+    val teal = Color(0xFF1F7A82)
+    val gold = Color(0xFFE5B959)
+    val cream = Color(0xFFFAF4EA)
+    // Flowing bell-shaped Chima skirt
+    val skirt = Path().apply {
+        moveTo(c.x - r * 0.30f, c.y - r * 0.14f)
+        lineTo(c.x + r * 0.30f, c.y - r * 0.14f)
+        cubicTo(c.x + r * 0.68f, c.y + r * 0.24f, c.x + r * 0.72f, c.y + r * 0.64f, c.x + r * 0.66f, c.y + r * 0.72f)
+        lineTo(c.x - r * 0.66f, c.y + r * 0.72f)
+        cubicTo(c.x - r * 0.72f, c.y + r * 0.64f, c.x - r * 0.68f, c.y + r * 0.24f, c.x - r * 0.30f, c.y - r * 0.14f)
+        close()
+    }
+    drawPath(skirt, color = rose)
+    // Gold skirt hem trim
+    drawLine(gold, Offset(c.x - r * 0.64f, c.y + r * 0.64f), Offset(c.x + r * 0.64f, c.y + r * 0.64f), strokeWidth = r * 0.055f, cap = StrokeCap.Round)
+    // Curved Jeogori top jacket
+    val jacket = Path().apply {
+        moveTo(c.x - r * 0.26f, c.y - r * 0.56f)
+        lineTo(c.x + r * 0.26f, c.y - r * 0.56f)
+        lineTo(c.x + r * 0.62f, c.y - r * 0.18f)
+        lineTo(c.x + r * 0.34f, c.y - r * 0.06f)
+        lineTo(c.x - r * 0.34f, c.y - r * 0.06f)
+        lineTo(c.x - r * 0.62f, c.y - r * 0.18f)
+        close()
+    }
+    drawPath(jacket, color = teal)
+    // White collar & flowing goreum bow ribbon
+    drawLine(cream, Offset(c.x - r * 0.18f, c.y - r * 0.56f), Offset(c.x, c.y - r * 0.22f), strokeWidth = r * 0.07f, cap = StrokeCap.Round)
+    drawLine(cream, Offset(c.x + r * 0.18f, c.y - r * 0.56f), Offset(c.x, c.y - r * 0.22f), strokeWidth = r * 0.07f, cap = StrokeCap.Round)
+    drawLine(gold, Offset(c.x, c.y - r * 0.18f), Offset(c.x - r * 0.14f, c.y + r * 0.26f), strokeWidth = r * 0.06f, cap = StrokeCap.Round)
+    drawLine(gold, Offset(c.x, c.y - r * 0.18f), Offset(c.x + r * 0.12f, c.y + r * 0.22f), strokeWidth = r * 0.06f, cap = StrokeCap.Round)
+}
+
+private fun DrawScope.drawCarnivalPlume(c: Offset, r: Float) {
+    val emerald = Color(0xFF28A360)
+    val gold = Color(0xFFE8BA38)
+    val cobalt = Color(0xFF2869B0)
+    // Fan of exuberant samba feathers
+    val angles = listOf(-60f, -30f, 0f, 30f, 60f)
+    angles.forEachIndexed { idx, angle ->
+        rotate(angle, pivot = Offset(c.x, c.y + r * 0.42f)) {
+            val col = when (idx % 3) {
+                0 -> emerald
+                1 -> gold
+                else -> cobalt
+            }
+            val len = if (idx == 2) r * 1.18f else if (idx == 1 || idx == 3) r * 1.04f else r * 0.88f
+            drawOval(col, Offset(c.x - r * 0.12f, c.y + r * 0.42f - len), Size(r * 0.24f, len * 0.82f))
+        }
+    }
+    // Jeweled headpiece band
+    drawArc(gold, 190f, 160f, false, Offset(c.x - r * 0.42f, c.y + r * 0.22f), Size(r * 0.84f, r * 0.44f), style = Stroke(r * 0.14f, cap = StrokeCap.Round))
+    drawCircle(Color(0xFFFAF4EA), radius = r * 0.10f, center = Offset(c.x, c.y + r * 0.24f))
+}
+
+private fun DrawScope.drawVenetianMask(c: Offset, r: Float) {
+    val ivory = Color(0xFFFAF4EA)
+    val gold = Color(0xFFE5B959)
+    val crimson = Color(0xFF9E2438)
+    // Decorative mask wings & half-face silhouette
+    val mask = Path().apply {
+        moveTo(c.x - r * 0.78f, c.y - r * 0.16f)
+        cubicTo(c.x - r * 0.54f, c.y - r * 0.56f, c.x - r * 0.14f, c.y - r * 0.34f, c.x, c.y - r * 0.18f)
+        cubicTo(c.x + r * 0.14f, c.y - r * 0.34f, c.x + r * 0.54f, c.y - r * 0.56f, c.x + r * 0.78f, c.y - r * 0.16f)
+        cubicTo(c.x + r * 0.68f, c.y + r * 0.36f, c.x + r * 0.28f, c.y + r * 0.38f, c.x, c.y + r * 0.18f)
+        cubicTo(c.x - r * 0.28f, c.y + r * 0.38f, c.x - r * 0.68f, c.y + r * 0.36f, c.x - r * 0.78f, c.y - r * 0.16f)
+        close()
+    }
+    drawPath(mask, color = ivory)
+    drawPath(mask, color = gold, style = Stroke(r * 0.08f, join = StrokeJoin.Round))
+    // Expressive eye openings
+    drawOval(Color(0xFF1F1714), Offset(c.x - r * 0.44f, c.y - r * 0.14f), Size(r * 0.28f, r * 0.17f))
+    drawOval(Color(0xFF1F1714), Offset(c.x + r * 0.16f, c.y - r * 0.14f), Size(r * 0.28f, r * 0.17f))
+    // Forehead ruby jewel & golden crest
+    drawCircle(crimson, radius = r * 0.10f, center = Offset(c.x, c.y - r * 0.26f))
+    // Elegant stick handle
+    drawLine(gold, Offset(c.x + r * 0.58f, c.y + r * 0.24f), Offset(c.x + r * 0.80f, c.y + r * 0.74f), strokeWidth = r * 0.08f, cap = StrokeCap.Round)
+}
+
+private fun DrawScope.drawDotArtSongline(c: Offset, r: Float) {
+    val ochre = Color(0xFFD96E32)
+    val gold = Color(0xFFE8B43C)
+    val cream = Color(0xFFFAF2E4)
+    val dark = Color(0xFF281E18)
+    // Earth backdrop
+    drawCircle(dark, radius = r * 0.84f, center = c)
+    // Concentric ochre waterhole rings
+    drawCircle(ochre, radius = r * 0.52f, center = c, style = Stroke(r * 0.07f))
+    drawCircle(gold, radius = r * 0.30f, center = c, style = Stroke(r * 0.06f))
+    drawCircle(cream, radius = r * 0.12f, center = c)
+    // Radiating dot rings honoring Songline storytelling
+    for (i in 0 until 16) {
+        val a = (i * 22.5f) * PI.toFloat() / 180f
+        drawCircle(cream, radius = r * 0.045f, center = Offset(c.x + cos(a) * r * 0.70f, c.y + sin(a) * r * 0.70f))
+    }
+    for (i in 0 until 10) {
+        val a = (i * 36f + 18f) * PI.toFloat() / 180f
+        drawCircle(gold, radius = r * 0.04f, center = Offset(c.x + cos(a) * r * 0.41f, c.y + sin(a) * r * 0.41f))
+    }
+}
+
+private fun DrawScope.drawSemaSkirt(c: Offset, r: Float) {
+    val ivory = Color(0xFFFAF4EA)
+    val ochre = Color(0xFFC99658)
+    val teal = Color(0xFF26828C)
+    // Billowing conical white Tennure skirt
+    val skirt = Path().apply {
+        moveTo(c.x - r * 0.16f, c.y - r * 0.16f)
+        lineTo(c.x + r * 0.16f, c.y - r * 0.16f)
+        lineTo(c.x + r * 0.74f, c.y + r * 0.54f)
+        quadraticTo(c.x, c.y + r * 0.76f, c.x - r * 0.74f, c.y + r * 0.54f)
+        close()
+    }
+    drawPath(skirt, color = ivory)
+    // Inner teal swirling motion arcs
+    drawArc(teal.copy(alpha = 0.55f), 20f, 140f, false, Offset(c.x - r * 0.56f, c.y + r * 0.18f), Size(r * 1.12f, r * 0.42f), style = Stroke(r * 0.05f, cap = StrokeCap.Round))
+    // Outstretched arms (one skyward, one earthward)
+    drawLine(ivory, Offset(c.x, c.y - r * 0.16f), Offset(c.x - r * 0.56f, c.y - r * 0.48f), strokeWidth = r * 0.08f, cap = StrokeCap.Round)
+    drawLine(ivory, Offset(c.x, c.y - r * 0.16f), Offset(c.x + r * 0.56f, c.y + r * 0.02f), strokeWidth = r * 0.08f, cap = StrokeCap.Round)
+    // Tall felt Sikke hat
+    drawRoundRect(ochre, Offset(c.x - r * 0.11f, c.y - r * 0.74f), Size(r * 0.22f, r * 0.46f), CornerRadius(r * 0.06f))
+    drawCircle(ivory, radius = r * 0.10f, center = Offset(c.x, c.y - r * 0.26f))
+}
+
+private fun DrawScope.drawOlympicTorch(c: Offset, r: Float) {
+    val flame = Color(0xFFF39C12)
+    val core = Color(0xFFFFF2B2)
+    val gold = Color(0xFFE5B959)
+    val olive = Color(0xFF5FA368)
+    // Sweeping flame
+    val fPath = Path().apply {
+        moveTo(c.x, c.y - r * 0.78f)
+        cubicTo(c.x + r * 0.34f, c.y - r * 0.36f, c.x + r * 0.24f, c.y - r * 0.08f, c.x, c.y - r * 0.02f)
+        cubicTo(c.x - r * 0.24f, c.y - r * 0.08f, c.x - r * 0.34f, c.y - r * 0.36f, c.x, c.y - r * 0.78f)
+        close()
+    }
+    drawPath(fPath, color = flame)
+    drawCircle(core, radius = r * 0.12f, center = Offset(c.x, c.y - r * 0.22f))
+    // Golden torch bowl & handle
+    val handle = Path().apply {
+        moveTo(c.x - r * 0.24f, c.y - r * 0.04f)
+        lineTo(c.x + r * 0.24f, c.y - r * 0.04f)
+        lineTo(c.x + r * 0.09f, c.y + r * 0.72f)
+        lineTo(c.x - r * 0.09f, c.y + r * 0.72f)
+        close()
+    }
+    drawPath(handle, color = gold)
+    // Subtle flanking olive leaves
+    for (dir in listOf(-1f, 1f)) {
+        rotate(dir * 32f, pivot = Offset(c.x + dir * r * 0.38f, c.y + r * 0.30f)) {
+            drawOval(olive, Offset(c.x + dir * r * 0.38f - r * 0.16f, c.y + r * 0.22f), Size(r * 0.32f, r * 0.16f))
+        }
+    }
+}
+
+private fun DrawScope.drawGizaPyramids(c: Offset, r: Float) {
+    val sunlit = Color(0xFFE0B46E)
+    val shaded = Color(0xFFA6783A)
+    val sun = Color(0xFFF5CA6B)
+    val nile = Color(0xFF2869A3)
+    // Solar disc above horizon
+    drawCircle(sun, radius = r * 0.22f, center = Offset(c.x + r * 0.42f, c.y - r * 0.44f))
+    // Smaller background pyramid
+    val smallL = Path().apply {
+        moveTo(c.x - r * 0.38f, c.y - r * 0.18f)
+        lineTo(c.x - r * 0.78f, c.y + r * 0.42f)
+        lineTo(c.x - r * 0.38f, c.y + r * 0.42f)
+        close()
+    }
+    drawPath(smallL, color = sunlit.copy(alpha = 0.85f))
+    val smallR = Path().apply {
+        moveTo(c.x - r * 0.38f, c.y - r * 0.18f)
+        lineTo(c.x + r * 0.02f, c.y + r * 0.42f)
+        lineTo(c.x - r * 0.38f, c.y + r * 0.42f)
+        close()
+    }
+    drawPath(smallR, color = shaded.copy(alpha = 0.85f))
+    // Great Pyramid foreground
+    val mainL = Path().apply {
+        moveTo(c.x + r * 0.14f, c.y - r * 0.48f)
+        lineTo(c.x - r * 0.42f, c.y + r * 0.44f)
+        lineTo(c.x + r * 0.14f, c.y + r * 0.44f)
+        close()
+    }
+    drawPath(mainL, color = sunlit)
+    val mainR = Path().apply {
+        moveTo(c.x + r * 0.14f, c.y - r * 0.48f)
+        lineTo(c.x + r * 0.72f, c.y + r * 0.44f)
+        lineTo(c.x + r * 0.14f, c.y + r * 0.44f)
+        close()
+    }
+    drawPath(mainR, color = shaded)
+    // Flowing Nile ribbon beneath
+    drawLine(nile, Offset(c.x - r * 0.82f, c.y + r * 0.56f), Offset(c.x + r * 0.82f, c.y + r * 0.56f), strokeWidth = r * 0.12f, cap = StrokeCap.Round)
+}
+
+private fun DrawScope.drawRunestoneKnot(c: Offset, r: Float) {
+    val slate = Color(0xFF4A6B82)
+    val ochre = Color(0xFFD9724A)
+    val ivory = Color(0xFFFAF2E4)
+    // Standing weathered runestone arch
+    val stone = Path().apply {
+        moveTo(c.x - r * 0.48f, c.y + r * 0.68f)
+        lineTo(c.x - r * 0.44f, c.y - r * 0.24f)
+        quadraticTo(c.x, c.y - r * 0.90f, c.x + r * 0.44f, c.y - r * 0.24f)
+        lineTo(c.x + r * 0.48f, c.y + r * 0.68f)
+        close()
+    }
+    drawPath(stone, color = slate)
+    drawPath(stone, color = ochre, style = Stroke(r * 0.08f, join = StrokeJoin.Round))
+    // Carved geometric Nordic rune in center
+    drawLine(ivory, Offset(c.x, c.y - r * 0.36f), Offset(c.x, c.y + r * 0.42f), strokeWidth = r * 0.08f, cap = StrokeCap.Round)
+    drawLine(ivory, Offset(c.x, c.y - r * 0.18f), Offset(c.x + r * 0.22f, c.y - r * 0.36f), strokeWidth = r * 0.07f, cap = StrokeCap.Round)
+    drawLine(ivory, Offset(c.x, c.y + r * 0.02f), Offset(c.x - r * 0.22f, c.y - r * 0.16f), strokeWidth = r * 0.07f, cap = StrokeCap.Round)
+    drawLine(ivory, Offset(c.x, c.y + r * 0.04f), Offset(c.x + r * 0.20f, c.y + r * 0.26f), strokeWidth = r * 0.07f, cap = StrokeCap.Round)
 }

@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -122,6 +123,7 @@ fun HomeScreen(
     onOpenEncyclopedia: () -> Unit,
     onOpenTamilNadu: () -> Unit,
     onOpenIndianCulture: () -> Unit,
+    onOpenGlobalCulture: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenCompare: () -> Unit,
@@ -231,6 +233,10 @@ fun HomeScreen(
                         IndianCultureSpotlightBanner(
                             count = HeritageRepository.getIndianCultureItems().size,
                             onClick = onOpenIndianCulture
+                        )
+                        GlobalCultureSpotlightBanner(
+                            countryCount = HeritageRepository.worldCountries.size,
+                            onClick = onOpenGlobalCulture
                         )
                     }
                 }
@@ -1464,6 +1470,87 @@ private fun IndianCultureSpotlightBanner(
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = "Open Indian Cultural Heritage",
+                    tint = Color(0xFFF5CA6B)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlobalCultureSpotlightBanner(
+    countryCount: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val sample = remember { HeritageRepository.getItemById("pyramids_giza") ?: HeritageRepository.allItems.first() }
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Color(0xFF13293D), Color(0xFF1D4E6E), Color(0xFF2A6F5B))
+                    )
+                )
+        ) {
+            CulturalPatternBackdrop(
+                modifier = Modifier.matchParentSize(),
+                lineColor = Color(0xFFE5B959).copy(alpha = 0.16f),
+                accentColor = Color.White.copy(alpha = 0.06f)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                HeritageArtworkMedallion(
+                    item = sample,
+                    circular = true,
+                    modifier = Modifier.size(72.dp)
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Public,
+                            contentDescription = null,
+                            tint = Color(0xFFF5CA6B),
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = "WORLD ATLAS • $countryCount COUNTRIES",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFF5CA6B),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Global Culture Explorer",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color(0xFFFAF4EA)
+                    )
+                    Text(
+                        text = "India, Japan, Egypt, Ghana, Greece, Brazil, Australia & more",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFE6F0F2).copy(alpha = 0.9f),
+                        maxLines = 2
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = "Open Global Culture",
                     tint = Color(0xFFF5CA6B)
                 )
             }

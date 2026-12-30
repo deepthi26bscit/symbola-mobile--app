@@ -13,20 +13,271 @@ import java.util.Calendar
 object HeritageRepository {
 
     val allItems: List<HeritageItem> =
-        symbolItems + encyclopediaExtraSymbols + tamilNaduHeritageItems + indianCultureItems + traditionItems + heritageItems
+        symbolItems + encyclopediaExtraSymbols + tamilNaduHeritageItems + indianCultureItems + globalCountryExtraItems + traditionItems + heritageItems
 
     val symbols: List<HeritageItem> =
         symbolItems + encyclopediaExtraSymbols +
             tamilNaduHeritageItems.filter { it.category == Category.SYMBOL } +
-            indianCultureItems.filter { it.category == Category.SYMBOL }
+            indianCultureItems.filter { it.category == Category.SYMBOL } +
+            globalCountryExtraItems.filter { it.category == Category.SYMBOL }
     val traditions: List<HeritageItem> =
         traditionItems +
             tamilNaduHeritageItems.filter { it.category == Category.TRADITION } +
-            indianCultureItems.filter { it.category == Category.TRADITION }
+            indianCultureItems.filter { it.category == Category.TRADITION } +
+            globalCountryExtraItems.filter { it.category == Category.TRADITION }
     val livingHeritage: List<HeritageItem> =
         heritageItems +
             tamilNaduHeritageItems.filter { it.category == Category.HERITAGE } +
-            indianCultureItems.filter { it.category == Category.HERITAGE }
+            indianCultureItems.filter { it.category == Category.HERITAGE } +
+            globalCountryExtraItems.filter { it.category == Category.HERITAGE }
+
+    data class CountryCulture(
+        val id: String,
+        val countryName: String,
+        val code: String,
+        val greeting: String,
+        val region: Region,
+        val summary: String,
+        val heroItemId: String,
+        val accentHex: Long,
+        val itemIds: List<String>
+    )
+
+    val worldCountries: List<CountryCulture> = listOf(
+        CountryCulture(
+            id = "india",
+            countryName = "India",
+            code = "IN",
+            greeting = "Namaste / Vanakkam",
+            region = Region.ASIA,
+            summary = "Sacred lotus, Tamil temples, silk weaving, classical ragas, balanced cuisine & radiant festivals.",
+            heroItemId = "lotus",
+            accentHex = 0xFFD97222,
+            itemIds = listOf("lotus", "ashoka_chakra", "bengal_tiger", "banyan_tree", "peacock_mayura", "vilakku", "brihadeeswarar", "meenakshi_temple", "pongal", "diwali", "holi", "onam_sadya", "navratri_garba", "kancheevaram", "banarasi_silk", "masala_thali", "sitar_raga", "tabla_rhythm", "kathakali_mask")
+        ),
+        CountryCulture(
+            id = "japan",
+            countryName = "Japan",
+            code = "JP",
+            greeting = "Konnichiwa (こんにちは)",
+            region = Region.ASIA,
+            summary = "Mindful simplicity expressed through Torii thresholds, Kintsugi gold, tea ceremony & sakura seasons.",
+            heroItemId = "torii",
+            accentHex = 0xFFC0392B,
+            itemIds = listOf("torii", "kintsugi", "enso", "daruma", "origami_crane", "hanami", "obon", "tea_ceremony", "kyoto_machiya")
+        ),
+        CountryCulture(
+            id = "china",
+            countryName = "China",
+            code = "CN",
+            greeting = "Nǐ hǎo (你好)",
+            region = Region.ASIA,
+            summary = "Dynamic harmony in Yin & Yang, benevolent cloud dragons, mooncakes & Spring Festival lanterns.",
+            heroItemId = "yin_yang",
+            accentHex = 0xFFB82A25,
+            itemIds = listOf("yin_yang", "dragon_east_asia", "lunar_new_year", "mid_autumn")
+        ),
+        CountryCulture(
+            id = "korea",
+            countryName = "South Korea",
+            code = "KR",
+            greeting = "Annyeonghaseyo (안녕하세요)",
+            region = Region.ASIA,
+            summary = "Sweeping Hanbok elegance, Obangsaek cosmic hues & joyful Seollal / Chuseok reunions.",
+            heroItemId = "hanbok_korea",
+            accentHex = 0xFFD25B74,
+            itemIds = listOf("hanbok_korea", "lunar_new_year", "mid_autumn")
+        ),
+        CountryCulture(
+            id = "thailand",
+            countryName = "Thailand",
+            code = "TH",
+            greeting = "Sawasdee (สวัสดี)",
+            region = Region.ASIA,
+            summary = "Jasmine-scented Songkran New Year water blessings honoring family, elders & renewal.",
+            heroItemId = "songkran",
+            accentHex = 0xFF228C96,
+            itemIds = listOf("songkran")
+        ),
+        CountryCulture(
+            id = "egypt",
+            countryName = "Egypt",
+            code = "EG",
+            greeting = "Ahlan (أهلاً)",
+            region = Region.AFRICA,
+            summary = "Timeless Nile heritage from the Ankh and Eye of Horus to the Great Pyramids of Giza.",
+            heroItemId = "ankh",
+            accentHex = 0xFFC49245,
+            itemIds = listOf("ankh", "eye_of_horus", "scarab", "pyramids_giza")
+        ),
+        CountryCulture(
+            id = "ghana",
+            countryName = "Ghana",
+            code = "GH",
+            greeting = "Akwaaba (Welcome)",
+            region = Region.AFRICA,
+            summary = "Akan proverb wisdom stamped in Adinkra emblems and woven vibrantly in UNESCO-listed Kente.",
+            heroItemId = "sankofa",
+            accentHex = 0xFFB86B22,
+            itemIds = listOf("sankofa", "gye_nyame", "adinkra_dwennimmen", "kente", "griot")
+        ),
+        CountryCulture(
+            id = "ethiopia",
+            countryName = "Ethiopia",
+            code = "ET",
+            greeting = "Selam (ሰላም)",
+            region = Region.AFRICA,
+            summary = "Candlelit Timkat processions honoring sacred waters, handwoven shammas & ancient chant.",
+            heroItemId = "timkat",
+            accentHex = 0xFF9F2C2A,
+            itemIds = listOf("timkat")
+        ),
+        CountryCulture(
+            id = "morocco",
+            countryName = "Morocco",
+            code = "MA",
+            greeting = "Salam / Marhaba (مرحباً)",
+            region = Region.MIDDLE_EAST,
+            summary = "Hand-chiseled Fez Zellige geometric mosaics & welcoming brass Hamsa courtyard charms.",
+            heroItemId = "zellige",
+            accentHex = 0xFF1A4F8B,
+            itemIds = listOf("zellige", "hamsa")
+        ),
+        CountryCulture(
+            id = "turkey",
+            countryName = "Turkey",
+            code = "TR",
+            greeting = "Merhaba",
+            region = Region.MIDDLE_EAST,
+            summary = "Watchful Anatolian cobalt Nazar glass amulets & Rumi's meditative Sema whirling ceremony.",
+            heroItemId = "whirling_dervish",
+            accentHex = 0xFF1F6A73,
+            itemIds = listOf("whirling_dervish", "nazar")
+        ),
+        CountryCulture(
+            id = "iran",
+            countryName = "Iran",
+            code = "IR",
+            greeting = "Dorood / Salaam (درود)",
+            region = Region.MIDDLE_EAST,
+            summary = "Spring equinox Nowruz celebrations & hand-knotted Persian paradise garden carpets.",
+            heroItemId = "persian_carpet",
+            accentHex = 0xFF8F2D28,
+            itemIds = listOf("nowruz", "persian_carpet")
+        ),
+        CountryCulture(
+            id = "greece",
+            countryName = "Greece",
+            code = "GR",
+            greeting = "Yassas (Γειά σας)",
+            region = Region.EUROPE,
+            summary = "Sunlight-kindled Olympic flames, evergreen laurel wreaths & timeless Aegean harmony.",
+            heroItemId = "olympic_flame",
+            accentHex = 0xFF1E568E,
+            itemIds = listOf("olympic_flame", "laurel_wreath", "ouroboros", "nazar")
+        ),
+        CountryCulture(
+            id = "italy",
+            countryName = "Italy",
+            code = "IT",
+            greeting = "Ciao / Buongiorno",
+            region = Region.EUROPE,
+            summary = "Handcrafted Venetian carnival masks celebrating artistry, poetry & theatrical equality.",
+            heroItemId = "venetian_mask",
+            accentHex = 0xFF8E2434,
+            itemIds = listOf("venetian_mask", "fleur_de_lis")
+        ),
+        CountryCulture(
+            id = "norway",
+            countryName = "Norway & Nordic",
+            code = "NO",
+            greeting = "Hei / Velkommen",
+            region = Region.EUROPE,
+            summary = "Interlaced runestone ribbons, pine stave churches & resilient northern seafaring lore.",
+            heroItemId = "viking_knotwork",
+            accentHex = 0xFF2E4759,
+            itemIds = listOf("viking_knotwork", "triquetra", "tree_of_life")
+        ),
+        CountryCulture(
+            id = "scotland",
+            countryName = "Scotland & Ireland",
+            code = "GB",
+            greeting = "Fàilte / Sláinte",
+            region = Region.EUROPE,
+            summary = "Woven clan tartan setts, glowing Celtic Triquetra knots & timeless manuscript heritage.",
+            heroItemId = "tartan",
+            accentHex = 0xFF285943,
+            itemIds = listOf("tartan", "triquetra")
+        ),
+        CountryCulture(
+            id = "mexico",
+            countryName = "Mexico",
+            code = "MX",
+            greeting = "¡Hola!",
+            region = Region.AMERICAS,
+            summary = "Marigold-lit Día de los Muertos altars, Puebla Talavera ceramics & Quetzal plume art.",
+            heroItemId = "dia_de_los_muertos",
+            accentHex = 0xFFE38219,
+            itemIds = listOf("dia_de_los_muertos", "talavera", "quetzal_feather")
+        ),
+        CountryCulture(
+            id = "peru",
+            countryName = "Peru",
+            code = "PE",
+            greeting = "Allillanchu (Quechua)",
+            region = Region.AMERICAS,
+            summary = "Stepped Andean Chakana crosses mapping the sky & solstice Inti Raymi sun ceremonies.",
+            heroItemId = "chakana",
+            accentHex = 0xFF6B3E52,
+            itemIds = listOf("chakana", "inti_raymi")
+        ),
+        CountryCulture(
+            id = "brazil",
+            countryName = "Brazil",
+            code = "BR",
+            greeting = "Olá! Tudo bem?",
+            region = Region.AMERICAS,
+            summary = "Joyous Carnival parades, pulsing Samba drums & vibrant Afro-Brazilian coastal artistry.",
+            heroItemId = "carnival_samba",
+            accentHex = 0xFF28965A,
+            itemIds = listOf("carnival_samba")
+        ),
+        CountryCulture(
+            id = "australia",
+            countryName = "Australia",
+            code = "AU",
+            greeting = "Welcome to Country",
+            region = Region.OCEANIA,
+            summary = "60,000+ years of First Nations dot painting, ochre pigments & living Songline stories.",
+            heroItemId = "aboriginal_dot_art",
+            accentHex = 0xFFC25E2C,
+            itemIds = listOf("aboriginal_dot_art")
+        ),
+        CountryCulture(
+            id = "new_zealand",
+            countryName = "Aotearoa (NZ)",
+            code = "NZ",
+            greeting = "Kia ora",
+            region = Region.OCEANIA,
+            summary = "Unfurling Māori Koru jade spirals, Kapa Haka harmony & Pacific star navigation.",
+            heroItemId = "koru",
+            accentHex = 0xFF2A6F5B,
+            itemIds = listOf("koru", "waitangi", "kaveinga_star")
+        )
+    )
+
+    fun getCountriesForRegion(region: Region? = null, query: String = ""): List<CountryCulture> {
+        val base = if (region == null) worldCountries else worldCountries.filter { it.region == region }
+        val trimmed = query.trim().lowercase()
+        if (trimmed.isEmpty()) return base
+        return base.filter { c ->
+            c.countryName.lowercase().contains(trimmed) ||
+                c.summary.lowercase().contains(trimmed) ||
+                c.greeting.lowercase().contains(trimmed) ||
+                c.region.label.lowercase().contains(trimmed) ||
+                c.itemIds.any { id -> getItemById(id)?.title?.lowercase()?.contains(trimmed) == true }
+        }
+    }
 
     enum class IndianCultureCategory(val label: String, val subtitle: String, val accentHex: Long) {
         ALL("All Culture", "Complete Indian cultural heritage showcase", 0xFFD97222),
