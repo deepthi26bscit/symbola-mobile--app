@@ -38,6 +38,7 @@ import com.symbola.heritage.ui.screens.DetailScreen
 import com.symbola.heritage.ui.screens.EncyclopediaScreen
 import com.symbola.heritage.ui.screens.ExploreScreen
 import com.symbola.heritage.ui.screens.HomeScreen
+import com.symbola.heritage.ui.screens.IndianCultureScreen
 import com.symbola.heritage.ui.screens.LoginScreen
 import com.symbola.heritage.ui.screens.OnboardingScreen
 import com.symbola.heritage.ui.screens.QuizScreen
@@ -58,6 +59,7 @@ private sealed class ScreenRoute(val route: String) {
     data object UserDashboard : ScreenRoute("user_dashboard")
     data object Encyclopedia : ScreenRoute("encyclopedia")
     data object TamilNadu : ScreenRoute("tamil_nadu")
+    data object IndianCulture : ScreenRoute("indian_culture")
     data object Home : ScreenRoute("home")
     data object Explore : ScreenRoute("explore")
     data object Timeline : ScreenRoute("timeline")
@@ -277,6 +279,15 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                     )
                 }
 
+                composable(ScreenRoute.IndianCulture.route) {
+                    IndianCultureScreen(
+                        bookmarkedIds = uiState.bookmarkedIds,
+                        onBack = { navController.popBackStack() },
+                        onItemClick = openDetail,
+                        onToggleBookmark = viewModel::toggleBookmark
+                    )
+                }
+
                 composable(ScreenRoute.TamilNadu.route) {
                     TamilNaduHeritageScreen(
                         bookmarkedIds = uiState.bookmarkedIds,
@@ -320,6 +331,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         },
                         onOpenEncyclopedia = { navController.navigate(ScreenRoute.Encyclopedia.route) },
                         onOpenTamilNadu = { navController.navigate(ScreenRoute.TamilNadu.route) },
+                        onOpenIndianCulture = { navController.navigate(ScreenRoute.IndianCulture.route) },
                         onOpenTimeline = { navigateToTab(ScreenRoute.Timeline.route) },
                         onOpenQuiz = { navigateToTab(ScreenRoute.Quiz.route) },
                         onOpenCompare = { navController.navigate(ScreenRoute.Compare.createRoute("lotus")) },
@@ -348,6 +360,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onOpenDashboard = { navController.navigate(ScreenRoute.UserDashboard.route) },
                         onOpenEncyclopedia = { navController.navigate(ScreenRoute.Encyclopedia.route) },
                         onOpenTamilNadu = { navController.navigate(ScreenRoute.TamilNadu.route) },
+                        onOpenIndianCulture = { navController.navigate(ScreenRoute.IndianCulture.route) },
                         onOpenQuiz = { navigateToTab(ScreenRoute.Quiz.route) },
                         onOpenTimeline = { navigateToTab(ScreenRoute.Timeline.route) },
                         onOpenCompare = { navController.navigate(ScreenRoute.Compare.createRoute("lotus")) },
@@ -394,6 +407,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onOpenDashboard = { navController.navigate(ScreenRoute.UserDashboard.route) },
                         onOpenEncyclopedia = { navController.navigate(ScreenRoute.Encyclopedia.route) },
                         onOpenTamilNadu = { navController.navigate(ScreenRoute.TamilNadu.route) },
+                        onOpenIndianCulture = { navController.navigate(ScreenRoute.IndianCulture.route) },
                         onOpenLogin = { navController.navigate(ScreenRoute.Login.route) },
                         onOpenAdminPortal = {
                             if (uiState.isAdminSignedIn) {

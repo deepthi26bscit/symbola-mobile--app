@@ -4,7 +4,8 @@ A modern, offline-first **Android Jetpack Compose (Material 3)** application ded
 
 ## Highlights & Features
 
-- **67 Curated Cultural Entries (100% Offline)**
+- **79 Curated Cultural Entries (100% Offline)**
+  - **Indian Cultural Categories Hub** (6 categories: **National Symbols**, **Traditional Clothing**, **Food & Cuisine**, **Music**, **Dance**, and **Festivals** — Royal Bengal Tiger, Sacred Banyan Tree, Banarasi Silk, Indian Kurta & Sherwani, Traditional Thali, Masala Chai, Sitar & Raga, Tabla & Tala, Kathak, Kathakali, Onam & Navratri Garba alongside classic pan-Indian icons).
   - **Tamil Nadu Heritage Hub** (15 featured entries across 5 filter tabs):
     - **Temples**: Brihadeeswarar Temple (UNESCO, Thanjavur), Meenakshi Amman Temple (Madurai).
     - **Festivals**: Thai Pongal Harvest Festival, Chithirai Thiruvizha (Madurai).

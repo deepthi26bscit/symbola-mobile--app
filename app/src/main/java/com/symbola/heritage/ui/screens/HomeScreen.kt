@@ -121,6 +121,7 @@ fun HomeScreen(
     onOpenDashboard: () -> Unit,
     onOpenEncyclopedia: () -> Unit,
     onOpenTamilNadu: () -> Unit,
+    onOpenIndianCulture: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenCompare: () -> Unit,
@@ -217,13 +218,21 @@ fun HomeScreen(
                     )
                 }
 
-                // 4b. Featured Tamil Nadu Heritage Spotlight Banner
+                // 4b. Featured Tamil Nadu & Indian Culture Spotlight Banners
                 item {
-                    TamilNaduSpotlightBanner(
-                        count = HeritageRepository.getTamilNaduItems().size,
-                        onClick = onOpenTamilNadu,
-                        modifier = Modifier.padding(horizontal = horizontalPadding)
-                    )
+                    Column(
+                        modifier = Modifier.padding(horizontal = horizontalPadding),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        TamilNaduSpotlightBanner(
+                            count = HeritageRepository.getTamilNaduItems().size,
+                            onClick = onOpenTamilNadu
+                        )
+                        IndianCultureSpotlightBanner(
+                            count = HeritageRepository.getIndianCultureItems().size,
+                            onClick = onOpenIndianCulture
+                        )
+                    }
                 }
 
                 // 5. Explore by World Region (Illustrated Cultural Watermarks)
@@ -1374,6 +1383,87 @@ private fun TamilNaduSpotlightBanner(
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                     contentDescription = "Open Tamil Nadu Heritage",
+                    tint = Color(0xFFF5CA6B)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IndianCultureSpotlightBanner(
+    count: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val sample = remember { HeritageRepository.getItemById("ashoka_chakra") ?: HeritageRepository.allItems.first() }
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Color(0xFF183068), Color(0xFF9E3E2A), Color(0xFF28633B))
+                    )
+                )
+        ) {
+            CulturalPatternBackdrop(
+                modifier = Modifier.matchParentSize(),
+                lineColor = Color(0xFFE5B959).copy(alpha = 0.16f),
+                accentColor = Color.White.copy(alpha = 0.06f)
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                HeritageArtworkMedallion(
+                    item = sample,
+                    circular = true,
+                    modifier = Modifier.size(72.dp)
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            tint = Color(0xFFF5CA6B),
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = "भारत • 6 CULTURAL CATEGORIES",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFF5CA6B),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "Indian Cultural Heritage",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color(0xFFFAF4EA)
+                    )
+                    Text(
+                        text = "$count entries • Symbols, clothing, food, music, dance & festivals",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFF4E6D3).copy(alpha = 0.9f),
+                        maxLines = 2
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = "Open Indian Cultural Heritage",
                     tint = Color(0xFFF5CA6B)
                 )
             }

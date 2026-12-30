@@ -203,4 +203,21 @@ class HeritageRepositoryTest {
         assertTrue(symbols.any { it.id == "annapakshi" })
         assertTrue(symbols.any { it.id == "vilakku" })
     }
+
+    @Test
+    fun indianCultureCoversAllSixCategories() {
+        HeritageRepository.IndianCultureCategory.entries.forEach { cat ->
+            val items = HeritageRepository.getIndianCultureItems(cat)
+            assertTrue(
+                "Indian culture category ${cat.label} should not be empty",
+                items.isNotEmpty()
+            )
+        }
+        assertTrue(HeritageRepository.getIndianCultureItems(HeritageRepository.IndianCultureCategory.NATIONAL_SYMBOLS).any { it.id == "bengal_tiger" })
+        assertTrue(HeritageRepository.getIndianCultureItems(HeritageRepository.IndianCultureCategory.CLOTHING).any { it.id == "banarasi_silk" })
+        assertTrue(HeritageRepository.getIndianCultureItems(HeritageRepository.IndianCultureCategory.FOOD).any { it.id == "masala_thali" })
+        assertTrue(HeritageRepository.getIndianCultureItems(HeritageRepository.IndianCultureCategory.MUSIC).any { it.id == "sitar_raga" })
+        assertTrue(HeritageRepository.getIndianCultureItems(HeritageRepository.IndianCultureCategory.DANCE).any { it.id == "kathakali_mask" })
+        assertTrue(HeritageRepository.getIndianCultureItems(HeritageRepository.IndianCultureCategory.FESTIVALS).any { it.id == "navratri_garba" })
+    }
 }

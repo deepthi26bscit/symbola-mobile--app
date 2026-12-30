@@ -13,14 +13,50 @@ import java.util.Calendar
 object HeritageRepository {
 
     val allItems: List<HeritageItem> =
-        symbolItems + encyclopediaExtraSymbols + tamilNaduHeritageItems + traditionItems + heritageItems
+        symbolItems + encyclopediaExtraSymbols + tamilNaduHeritageItems + indianCultureItems + traditionItems + heritageItems
 
     val symbols: List<HeritageItem> =
-        symbolItems + encyclopediaExtraSymbols + tamilNaduHeritageItems.filter { it.category == Category.SYMBOL }
+        symbolItems + encyclopediaExtraSymbols +
+            tamilNaduHeritageItems.filter { it.category == Category.SYMBOL } +
+            indianCultureItems.filter { it.category == Category.SYMBOL }
     val traditions: List<HeritageItem> =
-        traditionItems + tamilNaduHeritageItems.filter { it.category == Category.TRADITION }
+        traditionItems +
+            tamilNaduHeritageItems.filter { it.category == Category.TRADITION } +
+            indianCultureItems.filter { it.category == Category.TRADITION }
     val livingHeritage: List<HeritageItem> =
-        heritageItems + tamilNaduHeritageItems.filter { it.category == Category.HERITAGE }
+        heritageItems +
+            tamilNaduHeritageItems.filter { it.category == Category.HERITAGE } +
+            indianCultureItems.filter { it.category == Category.HERITAGE }
+
+    enum class IndianCultureCategory(val label: String, val subtitle: String, val accentHex: Long) {
+        ALL("All Culture", "Complete Indian cultural heritage showcase", 0xFFD97222),
+        NATIONAL_SYMBOLS("National Symbols", "Lotus, peacock, tiger, banyan & chakra", 0xFF183068),
+        CLOTHING("Clothing", "Kanjeevaram, Banarasi silk, kurta & sherwani", 0xFF8C2032),
+        FOOD("Food & Cuisine", "Balanced thalis, regional feasts & masala chai", 0xFF3E7D44),
+        MUSIC("Music", "Sitar ragas & expressive tabla rhythms", 0xFF8C4A26),
+        DANCE("Dance", "Bharatanatyam, Kathak & Kathakali drama", 0xFF9C2C46),
+        FESTIVALS("Festivals", "Diwali, Holi, Pongal, Onam & Navratri Garba", 0xFFC2306E)
+    }
+
+    private val inNationalSymbolsIds = setOf("lotus", "peacock_mayura", "ashoka_chakra", "bengal_tiger", "banyan_tree")
+    private val inClothingIds = setOf("kancheevaram", "banarasi_silk", "kurta_sherwani", "block_printing")
+    private val inFoodIds = setOf("masala_thali", "masala_chai", "onam_sadya", "pongal")
+    private val inMusicIds = setOf("sitar_raga", "tabla_rhythm")
+    private val inDanceIds = setOf("bharatanatyam_mudra", "kathak_dance", "kathakali_mask", "navratri_garba")
+    private val inFestivalsIds = setOf("diwali", "holi", "pongal", "chithirai", "onam_sadya", "navratri_garba")
+
+    fun getIndianCultureItems(cat: IndianCultureCategory = IndianCultureCategory.ALL): List<HeritageItem> {
+        val ids = when (cat) {
+            IndianCultureCategory.ALL -> inNationalSymbolsIds + inClothingIds + inFoodIds + inMusicIds + inDanceIds + inFestivalsIds
+            IndianCultureCategory.NATIONAL_SYMBOLS -> inNationalSymbolsIds
+            IndianCultureCategory.CLOTHING -> inClothingIds
+            IndianCultureCategory.FOOD -> inFoodIds
+            IndianCultureCategory.MUSIC -> inMusicIds
+            IndianCultureCategory.DANCE -> inDanceIds
+            IndianCultureCategory.FESTIVALS -> inFestivalsIds
+        }
+        return ids.mapNotNull { itemByIdMap[it] }
+    }
 
     enum class TamilNaduPillar(val label: String, val subtitle: String, val accentHex: Long) {
         ALL("All Heritage", "Complete Tamil Nadu heritage collection", 0xFF8C2032),
@@ -100,7 +136,7 @@ object HeritageRepository {
     }
 
     private val tamilSymbolIds = setOf("vilakku", "yazhi", "annapakshi", "bharatanatyam_mudra", "thirukkural_palm", "kolam_star", "peacock_mayura")
-    private val indianSymbolIds = setOf("lotus", "kolam_star", "mandala", "endless_knot", "peacock_mayura", "ashoka_chakra", "vilakku", "yazhi", "annapakshi", "bharatanatyam_mudra", "thirukkural_palm")
+    private val indianSymbolIds = setOf("lotus", "kolam_star", "mandala", "endless_knot", "peacock_mayura", "ashoka_chakra", "bengal_tiger", "banyan_tree", "vilakku", "yazhi", "annapakshi", "bharatanatyam_mudra", "thirukkural_palm")
 
     fun getSymbolsForCollection(
         collection: EncyclopediaCollection,

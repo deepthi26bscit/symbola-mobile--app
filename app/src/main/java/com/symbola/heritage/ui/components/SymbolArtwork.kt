@@ -150,6 +150,20 @@ fun HeritageArtworkMedallion(
                 "chettinad" -> drawAthangudiTile(c, r * 0.80f)
                 "annapakshi" -> drawAnnapakshi(c, r * 0.84f)
 
+                // Indian Culture Categories
+                "bengal_tiger" -> drawBengalTiger(c, r * 0.84f)
+                "banyan_tree" -> drawBanyanTree(c, r * 0.84f)
+                "banarasi_silk" -> drawBanarasiBrocade(c, r * 0.80f)
+                "kurta_sherwani" -> drawKurtaMotif(c, r * 0.84f)
+                "masala_thali" -> drawIndianThali(c, r * 0.82f)
+                "masala_chai" -> drawChaiKulhad(c, r * 0.84f)
+                "sitar_raga" -> drawSitar(c, r * 0.86f)
+                "tabla_rhythm" -> drawTablaPair(c, r * 0.84f)
+                "kathak_dance" -> drawGhungrooSwirl(c, r * 0.82f)
+                "kathakali_mask" -> drawKathakaliCrown(c, r * 0.84f)
+                "onam_sadya" -> drawPookalam(c, r * 0.82f)
+                "navratri_garba" -> drawDandiyaGarba(c, r * 0.84f)
+
                 // Traditions
                 "diwali" -> drawDiyaLamp(c, r * 0.85f)
                 "hanami" -> drawSakura(c, r * 0.82f)
@@ -1523,4 +1537,269 @@ private fun DrawScope.drawAnnapakshi(c: Offset, r: Float) {
     drawCircle(gold, radius = r * 0.06f, center = Offset(c.x + r * 0.62f, c.y - r * 0.50f))
     // Decorative lotus wing line
     drawArc(gold, 10f, 150f, false, Offset(c.x - r * 0.22f, c.y + r * 0.02f), Size(r * 0.52f, r * 0.24f), style = Stroke(r * 0.05f, cap = StrokeCap.Round))
+}
+
+// --- Indian Culture Categories Bespoke Vector Artwork ---
+
+private fun DrawScope.drawBengalTiger(c: Offset, r: Float) {
+    val ochre = Color(0xFFE38228)
+    val ink = Color(0xFF1E1714)
+    val cream = Color(0xFFFAF2E4)
+    // Ears
+    drawCircle(ochre, radius = r * 0.22f, center = Offset(c.x - r * 0.44f, c.y - r * 0.44f))
+    drawCircle(ochre, radius = r * 0.22f, center = Offset(c.x + r * 0.44f, c.y - r * 0.44f))
+    drawCircle(ink, radius = r * 0.10f, center = Offset(c.x - r * 0.44f, c.y - r * 0.44f))
+    drawCircle(ink, radius = r * 0.10f, center = Offset(c.x + r * 0.44f, c.y - r * 0.44f))
+    // Stylized head shield
+    drawCircle(ochre, radius = r * 0.58f, center = Offset(c.x, c.y + r * 0.04f))
+    // Bold tiger forehead stripes
+    drawLine(ink, Offset(c.x, c.y - r * 0.48f), Offset(c.x, c.y - r * 0.14f), strokeWidth = r * 0.09f, cap = StrokeCap.Round)
+    drawLine(ink, Offset(c.x - r * 0.28f, c.y - r * 0.36f), Offset(c.x - r * 0.10f, c.y - r * 0.22f), strokeWidth = r * 0.08f, cap = StrokeCap.Round)
+    drawLine(ink, Offset(c.x + r * 0.28f, c.y - r * 0.36f), Offset(c.x + r * 0.10f, c.y - r * 0.22f), strokeWidth = r * 0.08f, cap = StrokeCap.Round)
+    // Cheek stripes
+    drawLine(ink, Offset(c.x - r * 0.52f, c.y + r * 0.06f), Offset(c.x - r * 0.28f, c.y + r * 0.12f), strokeWidth = r * 0.07f, cap = StrokeCap.Round)
+    drawLine(ink, Offset(c.x + r * 0.52f, c.y + r * 0.06f), Offset(c.x + r * 0.28f, c.y + r * 0.12f), strokeWidth = r * 0.07f, cap = StrokeCap.Round)
+    // Glowing eyes & nose
+    drawCircle(cream, radius = r * 0.09f, center = Offset(c.x - r * 0.20f, c.y + r * 0.02f))
+    drawCircle(cream, radius = r * 0.09f, center = Offset(c.x + r * 0.20f, c.y + r * 0.02f))
+    drawCircle(ink, radius = r * 0.045f, center = Offset(c.x - r * 0.20f, c.y + r * 0.02f))
+    drawCircle(ink, radius = r * 0.045f, center = Offset(c.x + r * 0.20f, c.y + r * 0.02f))
+    drawOval(ink, Offset(c.x - r * 0.10f, c.y + r * 0.20f), Size(r * 0.20f, r * 0.14f))
+}
+
+private fun DrawScope.drawBanyanTree(c: Offset, r: Float) {
+    val canopy = Color(0xFF3E8C56)
+    val deep = Color(0xFF28633B)
+    val bark = Color(0xFF9C6639)
+    // Aerial prop roots
+    for (dx in listOf(-0.46f, -0.22f, 0.22f, 0.46f)) {
+        drawLine(bark.copy(alpha = 0.85f), Offset(c.x + r * dx, c.y - r * 0.06f), Offset(c.x + r * dx, c.y + r * 0.62f), strokeWidth = r * 0.055f, cap = StrokeCap.Round)
+    }
+    // Central trunk
+    drawRoundRect(bark, Offset(c.x - r * 0.12f, c.y - r * 0.10f), Size(r * 0.24f, r * 0.72f), CornerRadius(r * 0.05f))
+    // Broad sheltering banyan canopy
+    drawOval(deep, Offset(c.x - r * 0.82f, c.y - r * 0.44f), Size(r * 1.64f, r * 0.56f))
+    drawCircle(canopy, radius = r * 0.36f, center = Offset(c.x - r * 0.38f, c.y - r * 0.28f))
+    drawCircle(canopy, radius = r * 0.42f, center = Offset(c.x, c.y - r * 0.36f))
+    drawCircle(canopy, radius = r * 0.36f, center = Offset(c.x + r * 0.38f, c.y - r * 0.28f))
+    // Ground horizon line
+    drawLine(Color(0xFFE5B959), Offset(c.x - r * 0.68f, c.y + r * 0.62f), Offset(c.x + r * 0.68f, c.y + r * 0.62f), strokeWidth = r * 0.06f, cap = StrokeCap.Round)
+}
+
+private fun DrawScope.drawBanarasiBrocade(c: Offset, r: Float) {
+    val crimson = Color(0xFF9E222E)
+    val gold = Color(0xFFE5B959)
+    val s = r * 1.50f
+    val left = c.x - s / 2
+    val top = c.y - s / 2
+    drawRect(crimson, Offset(left, top), Size(s, s))
+    // Repeating brocade diamond lattice
+    for (row in 0..2) {
+        for (col in 0..2) {
+            val bx = left + s * (0.20f + col * 0.30f)
+            val by = top + s * (0.20f + row * 0.30f)
+            val buti = Path().apply {
+                moveTo(bx, by - r * 0.14f)
+                lineTo(bx + r * 0.11f, by)
+                lineTo(bx, by + r * 0.14f)
+                lineTo(bx - r * 0.11f, by)
+                close()
+            }
+            drawPath(buti, color = gold)
+        }
+    }
+    drawRect(gold, Offset(left, top), Size(s, s), style = Stroke(r * 0.08f))
+}
+
+private fun DrawScope.drawKurtaMotif(c: Offset, r: Float) {
+    val navy = Color(0xFF284873)
+    val ivory = Color(0xFFFAF4EA)
+    val gold = Color(0xFFE5B34A)
+    // Stylized tailored sherwani/kurta silhouette
+    val tunic = Path().apply {
+        moveTo(c.x - r * 0.24f, c.y - r * 0.64f)
+        lineTo(c.x + r * 0.24f, c.y - r * 0.64f)
+        lineTo(c.x + r * 0.64f, c.y - r * 0.28f)
+        lineTo(c.x + r * 0.44f, c.y - r * 0.06f)
+        lineTo(c.x + r * 0.34f, c.y - r * 0.18f)
+        lineTo(c.x + r * 0.46f, c.y + r * 0.70f)
+        lineTo(c.x - r * 0.46f, c.y + r * 0.70f)
+        lineTo(c.x - r * 0.34f, c.y - r * 0.18f)
+        lineTo(c.x - r * 0.44f, c.y - r * 0.06f)
+        lineTo(c.x - r * 0.64f, c.y - r * 0.28f)
+        close()
+    }
+    drawPath(tunic, color = navy)
+    drawPath(tunic, color = gold, style = Stroke(r * 0.05f, join = StrokeJoin.Round))
+    // Embroidered mandarin collar & placket buttons
+    drawLine(ivory, Offset(c.x, c.y - r * 0.62f), Offset(c.x, c.y + r * 0.08f), strokeWidth = r * 0.06f, cap = StrokeCap.Round)
+    for (dy in listOf(-0.46f, -0.30f, -0.14f, 0.02f)) {
+        drawCircle(gold, radius = r * 0.045f, center = Offset(c.x, c.y + r * dy))
+    }
+}
+
+private fun DrawScope.drawIndianThali(c: Offset, r: Float) {
+    val brass = Color(0xFFD9A63C)
+    val plate = Color(0xFFFAF2E4)
+    val katoriColors = listOf(Color(0xFFE5A928), Color(0xFFB8472E), Color(0xFF3E8C56), Color(0xFFD97222), Color(0xFFFAF5EA))
+    drawCircle(brass, radius = r * 0.82f, center = c)
+    drawCircle(plate, radius = r * 0.70f, center = c)
+    // Five outer katori bowls around the platter
+    for (i in 0 until 5) {
+        val a = (i * 72f - 90f) * PI.toFloat() / 180f
+        val bx = c.x + cos(a) * r * 0.42f
+        val by = c.y + sin(a) * r * 0.42f
+        drawCircle(brass, radius = r * 0.19f, center = Offset(bx, by))
+        drawCircle(katoriColors[i], radius = r * 0.14f, center = Offset(bx, by))
+    }
+    // Center rice mound
+    drawCircle(Color(0xFFF6EFE2), radius = r * 0.18f, center = c)
+    drawCircle(Color(0xFFE5A928), radius = r * 0.06f, center = c)
+}
+
+private fun DrawScope.drawChaiKulhad(c: Offset, r: Float) {
+    val clay = Color(0xFFC47244)
+    val tea = Color(0xFF9E5228)
+    val steam = Color(0xFFFAF4EA).copy(alpha = 0.75f)
+    // Kulhad tapered clay cup
+    val cup = Path().apply {
+        moveTo(c.x - r * 0.48f, c.y - r * 0.14f)
+        lineTo(c.x + r * 0.48f, c.y - r * 0.14f)
+        lineTo(c.x + r * 0.34f, c.y + r * 0.68f)
+        lineTo(c.x - r * 0.34f, c.y + r * 0.68f)
+        close()
+    }
+    drawPath(cup, color = clay)
+    drawOval(tea, Offset(c.x - r * 0.46f, c.y - r * 0.24f), Size(r * 0.92f, r * 0.22f))
+    // Rising steam curls
+    for (dx in listOf(-0.20f, 0f, 0.20f)) {
+        val sPath = Path().apply {
+            moveTo(c.x + r * dx, c.y - r * 0.34f)
+            quadraticTo(c.x + r * (dx + 0.12f), c.y - r * 0.56f, c.x + r * (dx - 0.04f), c.y - r * 0.78f)
+        }
+        drawPath(sPath, color = steam, style = Stroke(r * 0.055f, cap = StrokeCap.Round))
+    }
+    // Star anise / cardamom gold rim line
+    drawLine(Color(0xFFE5B959), Offset(c.x - r * 0.42f, c.y + r * 0.18f), Offset(c.x + r * 0.42f, c.y + r * 0.18f), strokeWidth = r * 0.045f)
+}
+
+private fun DrawScope.drawSitar(c: Offset, r: Float) {
+    val wood = Color(0xFFB86B32)
+    val ivory = Color(0xFFFAF2E4)
+    val gold = Color(0xFFE5B959)
+    rotate(32f, pivot = c) {
+        // Long neck (dandi)
+        drawRoundRect(wood, Offset(c.x - r * 0.10f, c.y - r * 0.84f), Size(r * 0.20f, r * 1.18f), CornerRadius(r * 0.06f))
+        // Round gourd resonator (tumba)
+        drawCircle(wood, radius = r * 0.38f, center = Offset(c.x, c.y + r * 0.42f))
+        drawCircle(ivory, radius = r * 0.38f, center = Offset(c.x, c.y + r * 0.42f), style = Stroke(r * 0.05f))
+        // Frets & strings
+        for (i in 0..5) {
+            val fy = c.y - r * 0.64f + i * r * 0.14f
+            drawLine(ivory, Offset(c.x - r * 0.12f, fy), Offset(c.x + r * 0.12f, fy), strokeWidth = r * 0.025f)
+        }
+        drawLine(gold, Offset(c.x - r * 0.03f, c.y - r * 0.80f), Offset(c.x - r * 0.03f, c.y + r * 0.62f), strokeWidth = r * 0.02f)
+        drawLine(gold, Offset(c.x + r * 0.03f, c.y - r * 0.80f), Offset(c.x + r * 0.03f, c.y + r * 0.62f), strokeWidth = r * 0.02f)
+        // Side tuning pegs
+        drawCircle(gold, radius = r * 0.055f, center = Offset(c.x - r * 0.18f, c.y - r * 0.56f))
+        drawCircle(gold, radius = r * 0.055f, center = Offset(c.x + r * 0.18f, c.y - r * 0.42f))
+    }
+}
+
+private fun DrawScope.drawTablaPair(c: Offset, r: Float) {
+    val copper = Color(0xFFC47B38)
+    val wood = Color(0xFF8C4A26)
+    val skin = Color(0xFFFAF2E4)
+    val syahi = Color(0xFF1F1A17)
+    // Left Bayan (larger bass drum)
+    drawCircle(copper, radius = r * 0.42f, center = Offset(c.x - r * 0.34f, c.y + r * 0.10f))
+    drawCircle(skin, radius = r * 0.30f, center = Offset(c.x - r * 0.34f, c.y + r * 0.10f))
+    drawCircle(syahi, radius = r * 0.13f, center = Offset(c.x - r * 0.28f, c.y + r * 0.06f))
+    // Right Dayan (smaller treble drum)
+    drawCircle(wood, radius = r * 0.34f, center = Offset(c.x + r * 0.42f, c.y + r * 0.18f))
+    drawCircle(skin, radius = r * 0.24f, center = Offset(c.x + r * 0.42f, c.y + r * 0.18f))
+    drawCircle(syahi, radius = r * 0.11f, center = Offset(c.x + r * 0.42f, c.y + r * 0.18f))
+    // Subtle rhythmic sound-wave arc
+    drawArc(Color(0xFFE5B959), 200f, 140f, false, Offset(c.x - r * 0.54f, c.y - r * 0.62f), Size(r * 1.08f, r * 0.44f), style = Stroke(r * 0.045f, cap = StrokeCap.Round))
+}
+
+private fun DrawScope.drawGhungrooSwirl(c: Offset, r: Float) {
+    val crimson = Color(0xFFD94A6B)
+    val gold = Color(0xFFE5B959)
+    // Swirling Anarkali skirt arcs
+    for (i in 0..2) {
+        drawArc(
+            color = if (i % 2 == 0) crimson else gold,
+            startAngle = i * 42f,
+            sweepAngle = 210f,
+            useCenter = false,
+            topLeft = Offset(c.x - r * (0.76f - i * 0.18f), c.y - r * (0.76f - i * 0.18f)),
+            size = Size(r * (1.52f - i * 0.36f), r * (1.52f - i * 0.36f)),
+            style = Stroke(r * 0.11f, cap = StrokeCap.Round)
+        )
+    }
+    // Musical ghungroo brass bell dots
+    for (i in 0 until 6) {
+        val a = (i * 60f) * PI.toFloat() / 180f
+        drawCircle(gold, radius = r * 0.08f, center = Offset(c.x + cos(a) * r * 0.46f, c.y + sin(a) * r * 0.46f))
+    }
+    drawCircle(Color(0xFFFAF2E4), radius = r * 0.12f, center = c)
+}
+
+private fun DrawScope.drawKathakaliCrown(c: Offset, r: Float) {
+    val emerald = Color(0xFF2FA862)
+    val gold = Color(0xFFE5B959)
+    val crimson = Color(0xFFC43B32)
+    val cream = Color(0xFFFAF4EA)
+    // Radiant circular halo behind gilded kireedam crown
+    drawCircle(gold, radius = r * 0.66f, center = Offset(c.x, c.y - r * 0.18f))
+    drawCircle(crimson, radius = r * 0.50f, center = Offset(c.x, c.y - r * 0.18f))
+    // Towering tiered crown peak
+    val peak = Path().apply {
+        moveTo(c.x - r * 0.24f, c.y - r * 0.28f)
+        lineTo(c.x, c.y - r * 0.84f)
+        lineTo(c.x + r * 0.24f, c.y - r * 0.28f)
+        close()
+    }
+    drawPath(peak, color = gold)
+    // White chutti frame & noble pacha emerald face
+    drawOval(cream, Offset(c.x - r * 0.38f, c.y - r * 0.08f), Size(r * 0.76f, r * 0.80f))
+    drawOval(emerald, Offset(c.x - r * 0.28f, c.y - r * 0.02f), Size(r * 0.56f, r * 0.64f))
+    // Expressive eyes
+    drawCircle(cream, radius = r * 0.07f, center = Offset(c.x - r * 0.12f, c.y + r * 0.20f))
+    drawCircle(cream, radius = r * 0.07f, center = Offset(c.x + r * 0.12f, c.y + r * 0.20f))
+    drawCircle(Color(0xFF1F1A17), radius = r * 0.035f, center = Offset(c.x - r * 0.12f, c.y + r * 0.20f))
+    drawCircle(Color(0xFF1F1A17), radius = r * 0.035f, center = Offset(c.x + r * 0.12f, c.y + r * 0.20f))
+}
+
+private fun DrawScope.drawPookalam(c: Offset, r: Float) {
+    val rings = listOf(
+        0.84f to Color(0xFF2D7D4E),
+        0.66f to Color(0xFFE59E24),
+        0.48f to Color(0xFFC2306E),
+        0.30f to Color(0xFFFAF4EA),
+        0.15f to Color(0xFFD96428)
+    )
+    rings.forEach { (factor, col) ->
+        drawCircle(col, radius = r * factor, center = c)
+    }
+    for (i in 0 until 8) {
+        rotate(i * 45f, pivot = c) {
+            drawOval(Color(0xFFFAF4EA).copy(alpha = 0.78f), Offset(c.x - r * 0.07f, c.y - r * 0.72f), Size(r * 0.14f, r * 0.20f))
+        }
+    }
+}
+
+private fun DrawScope.drawDandiyaGarba(c: Offset, r: Float) {
+    val magenta = Color(0xFFD94A82)
+    val gold = Color(0xFFE5B34A)
+    val teal = Color(0xFF2FA4A8)
+    // Glowing concentric Garba lamp ring
+    drawCircle(magenta.copy(alpha = 0.35f), radius = r * 0.76f, center = c, style = Stroke(r * 0.08f))
+    // Crossed painted wooden Dandiya sticks
+    drawLine(gold, Offset(c.x - r * 0.56f, c.y + r * 0.56f), Offset(c.x + r * 0.56f, c.y - r * 0.56f), strokeWidth = r * 0.13f, cap = StrokeCap.Round)
+    drawLine(teal, Offset(c.x - r * 0.56f, c.y - r * 0.56f), Offset(c.x + r * 0.56f, c.y + r * 0.56f), strokeWidth = r * 0.13f, cap = StrokeCap.Round)
+    // Central glowing spark
+    drawCircle(Color(0xFFFFF2B2), radius = r * 0.18f, center = c)
+    drawCircle(magenta, radius = r * 0.09f, center = c)
 }

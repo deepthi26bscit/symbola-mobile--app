@@ -74,6 +74,7 @@ fun SavedScreen(
     onOpenDashboard: () -> Unit,
     onOpenEncyclopedia: () -> Unit,
     onOpenTamilNadu: () -> Unit,
+    onOpenIndianCulture: () -> Unit,
     onOpenLogin: () -> Unit,
     onOpenAdminPortal: () -> Unit,
     onSignOut: () -> Unit
@@ -318,6 +319,12 @@ fun SavedScreen(
                     }
                 }
 
+                SettingsRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = "Indian Cultural Heritage",
+                    subtitle = "${HeritageRepository.getIndianCultureItems().size} symbols, clothing, food, music, dance & festivals",
+                    onClick = onOpenIndianCulture
+                )
                 SettingsRow(
                     icon = Icons.Rounded.TempleHindu,
                     title = "Tamil Nadu Heritage",

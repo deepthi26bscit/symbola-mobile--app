@@ -95,6 +95,7 @@ fun UserDashboardScreen(
     onOpenSearchInAtlas: (String) -> Unit,
     onOpenEncyclopedia: () -> Unit,
     onOpenTamilNadu: () -> Unit,
+    onOpenIndianCulture: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenQuiz: () -> Unit,
     onOpenCompare: () -> Unit,
@@ -391,6 +392,9 @@ fun UserDashboardScreen(
                                 }
                                 item {
                                     QuickNavChip(Icons.Rounded.TempleHindu, "Tamil Nadu", onOpenTamilNadu)
+                                }
+                                item {
+                                    QuickNavChip(Icons.Rounded.AutoAwesome, "Indian Culture", onOpenIndianCulture)
                                 }
                                 item {
                                     QuickNavChip(Icons.Rounded.Explore, "Atlas") { onOpenCategory(null) }
