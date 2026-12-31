@@ -1,8 +1,30 @@
-# Symbola – Cultural Symbols, Traditions & Heritage from Around the World
+# Cultural & Heritage - Symbola
+
+- **Application Name:** `Cultural & Heritage - Symbola`
+- **Application ID:** `com.symbola.heritage`
+- **Team No.:** `Team 110`
 
 A modern, offline-first **Android Jetpack Compose (Material 3)** application dedicated to explaining cultural symbols, world traditions, festivals, and living heritage from across six global regions.
 
-## Highlights & Features
+## End Users
+
+- **Cultural Explorers & Learners:** Discover meanings, origins, and stories behind 87+ global symbols, traditions, and heritage sites.
+- **Students & Researchers:** Study with flashcards, take interactive quizzes, save personal reference notes, and browse the 5,000-year World Heritage Timeline.
+- **Travelers & Enthusiasts:** Explore 20 countries across 6 world regions with local greetings, UNESCO highlights, and regional cultural hubs (Tamil Nadu & India).
+- **Heritage Administrators:** Manage application analytics, catalog entries, moderation reports, and admin profile/security settings via the dedicated Admin Portal.
+
+## Technical Flow
+
+1. **Presentation Layer (Jetpack Compose + Material 3):** Responsive UI screens (`WelcomeScreen`, `LoginScreen`, `RegisterScreen`, `HomeScreen`, `ExploreScreen`, `SearchScreen`, `DetailScreen`, `SavedScreen`, `QuizScreen`, `TimelineScreen`, `AdminLoginScreen`, `AdminDashboardScreen`) with custom `Canvas` vector emblems (`SymbolaLogoMark`, `HeritageArtworkMedallion`).
+2. **Navigation Layer (Navigation Compose):** Single-activity `NavHost` in `MainActivity.kt` routing between Welcome, Auth, Bottom Navigation tabs, Detail/Compare views, and Admin Portal.
+3. **State & Business Logic (MVVM):** `SymbolaViewModel` exposes reactive `StateFlow<SymbolaUiState>` to the UI and coordinates authentication, OTP recovery, quiz scoring, notifications, and vault actions.
+4. **Data & Security Layer:**
+   - `HeritageRepository`: 87+ offline cultural entries, 7 categories, smart search ranking, quiz builder, and badge computation.
+   - `SymbolaDatabaseHelper` (SQLite, WAL mode): parameterized `users`, `admins`, and `cultural_items` tables.
+   - `UserPreferences`: local session, bookmarks, favorites, personal notes, and read-notification state.
+   - `AdminAuthManager` & `OtpRecoveryManager`: 10,000-iteration salted SHA-256 hashing, constant-time verification, 5-attempt lockout, and 6-digit OTP account recovery.
+
+## Application Features
 
 - **87 Curated Cultural Entries (100% Offline)**
   - **Smart Search Engine (`SearchScreen`)**: Search by **Name** (including native scripts like Tamil/Devanagari/Japanese), **Country** (across 20 countries with Country Picker sheet), **Culture** (`Tamil`, `Adinkra`, `Zen`, `Maya`, `Māori`, `Silk`, etc.), and **Category** (`Symbol`, `Tradition`, `Heritage`) — featuring multi-word relevance ranking, match-reason badges, **UNESCO Only** & region filters, persistent **Recent Searches**, and **Trending Searches**.
