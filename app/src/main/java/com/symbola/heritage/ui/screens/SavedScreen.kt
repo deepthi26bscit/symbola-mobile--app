@@ -1,5 +1,6 @@
 package com.symbola.heritage.ui.screens
 
+import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,27 +22,39 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.AdminPanelSettings
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Bookmarks
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocalLibrary
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.TempleHindu
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,22 +65,44 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.symbola.heritage.data.model.AchievementBadge
+import com.symbola.heritage.data.model.Category
+import com.symbola.heritage.data.model.HeritageItem
 import com.symbola.heritage.data.model.ThemeMode
 import com.symbola.heritage.data.repository.HeritageRepository
-import com.symbola.heritage.ui.components.HeritageRowCard
+import com.symbola.heritage.ui.components.CategoryPill
+import com.symbola.heritage.ui.components.HeritageArtworkMedallion
 import com.symbola.heritage.ui.components.SectionHeader
 import com.symbola.heritage.viewmodel.SymbolaUiState
+
+private enum class SavedTab(val label: String) {
+    ALL("All Saved"),
+    BOOKMARKS("Bookmarks"),
+    FAVORITES("Favorites")
+}
+
+private enum class SavedSort(val label: String) {
+    RECENT("Recent"),
+    ALPHA("A–Z")
+}
 
 @Composable
 fun SavedScreen(
     uiState: SymbolaUiState,
     onItemClick: (String) -> Unit,
     onToggleBookmark: (String) -> Unit,
+    onToggleFavorite: (String) -> Unit,
+    onSaveNote: (String, String) -> Unit,
+    onClearBookmarks: () -> Unit,
+    onClearFavorites: () -> Unit,
     onSetThemeMode: (ThemeMode) -> Unit,
     onResetProgress: () -> Unit,
     onOpenExplore: () -> Unit,
@@ -80,28 +115,113 @@ fun SavedScreen(
     onOpenAdminPortal: () -> Unit,
     onSignOut: () -> Unit
 ) {
+    val context = LocalContext.current
     var showResetDialog by remember { mutableStateOf(false) }
+    var showClearSavedDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf(SavedTab.ALL) }
+    var selectedCategory by remember { mutableStateOf<Category?>(null) }
+    var savedSearch by remember { mutableStateOf("") }
+    var sortMode by remember { mutableStateOf(SavedSort.RECENT) }
+    var editingNoteItem by remember { mutableStateOf<HeritageItem?>(null) }
+
+    val displayedSavedItems = remember(
+        uiState.bookmarkedIds,
+        uiState.bookmarkOrder,
+        uiState.favoriteIds,
+        selectedTab,
+        selectedCategory,
+        savedSearch,
+        sortMode
+    ) {
+        val baseIds = when (selectedTab) {
+            SavedTab.ALL -> uiState.allSavedIds
+            SavedTab.BOOKMARKS -> uiState.bookmarkedIds
+            SavedTab.FAVORITES -> uiState.favoriteIds
+        }
+        val orderMap = uiState.bookmarkOrder.withIndex().associate { it.value to it.index }
+        val q = savedSearch.trim().lowercase()
+        val filtered = baseIds.mapNotNull { HeritageRepository.getItemById(it) }.filter { item ->
+            val catOk = selectedCategory == null || item.category == selectedCategory
+            val qOk = q.isEmpty() ||
+                item.title.lowercase().contains(q) ||
+                item.origin.lowercase().contains(q) ||
+                item.nativeOrAltName.lowercase().contains(q) ||
+                (uiState.personalNotes[item.id]?.lowercase()?.contains(q) == true)
+            catOk && qOk
+        }
+        when (sortMode) {
+            SavedSort.RECENT -> filtered.sortedWith(
+                compareBy<HeritageItem> { orderMap[it.id] ?: Int.MAX_VALUE }.thenBy { it.title }
+            )
+            SavedSort.ALPHA -> filtered.sortedBy { it.title }
+        }
+    }
+
+    val exportSavedList: () -> Unit = {
+        val exportItems = uiState.allSavedIds.mapNotNull { HeritageRepository.getItemById(it) }
+            .sortedBy { it.title }
+        val text = buildString {
+            appendLine("My Saved Symbola Collection (${exportItems.size} items)")
+            appendLine("====================================")
+            exportItems.forEachIndexed { idx, item ->
+                val labels = buildList {
+                    if (item.id in uiState.bookmarkedIds) add("Bookmark")
+                    if (item.id in uiState.favoriteIds) add("Favorite")
+                }.joinToString(", ")
+                appendLine("${idx + 1}. ${item.title} (${item.origin}) [$labels]")
+                val note = uiState.personalNotes[item.id]
+                if (!note.isNullOrBlank()) {
+                    appendLine("   Note: $note")
+                }
+            }
+            appendLine()
+            append("Saved via Symbola – Cultural Symbols, Traditions & Heritage")
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "My Symbola Saved Collection")
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        context.startActivity(Intent.createChooser(intent, "Share saved collection"))
+    }
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
         contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Column(modifier = Modifier.padding(horizontal = 20.dp)) {
-                Text(
-                    text = "My Collection",
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = "Saved entries, heritage badges & preferences",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "My Collection",
+                        style = MaterialTheme.typography.displaySmall,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = "Bookmarks, favorites, notes & heritage badges",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (uiState.allSavedIds.isNotEmpty()) {
+                    IconButton(onClick = exportSavedList) {
+                        Icon(
+                            imageVector = Icons.Rounded.Share,
+                            contentDescription = "Share saved list",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
         }
 
@@ -174,52 +294,135 @@ fun SavedScreen(
             }
         }
 
-        // Progress Overview
+        // 4-Metric Vault Summary Row
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                VaultStat("Saved", uiState.bookmarkedIds.size.toString(), Modifier.weight(1f))
+                VaultStat("Bookmarks", uiState.bookmarkedIds.size.toString(), Modifier.weight(1f))
+                VaultStat("Favorites", uiState.favoriteIds.size.toString(), Modifier.weight(1f))
                 VaultStat("Explored", uiState.exploredIds.size.toString(), Modifier.weight(1f))
                 VaultStat("Badges", "${uiState.unlockedBadgeIds.size}/${HeritageRepository.badges.size}", Modifier.weight(1f))
             }
         }
 
-        // Achievement Badges
+        // Saved Collection Tabs: All Saved / Bookmarks / Favorites
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionHeader(
-                    title = "Heritage Badges",
-                    subtitle = "Unlocked as you explore & learn",
-                    modifier = Modifier.padding(horizontal = 20.dp)
-                )
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Saved Reference Vault",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    if (uiState.allSavedIds.isNotEmpty()) {
+                        TextButton(onClick = { showClearSavedDialog = true }) {
+                            Text("Clear", color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    SavedTab.entries.forEach { tab ->
+                        val count = when (tab) {
+                            SavedTab.ALL -> uiState.allSavedIds.size
+                            SavedTab.BOOKMARKS -> uiState.bookmarkedIds.size
+                            SavedTab.FAVORITES -> uiState.favoriteIds.size
+                        }
+                        val selected = selectedTab == tab
+                        Surface(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { selectedTab = tab },
+                            shape = RoundedCornerShape(50),
+                            color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
+                        ) {
+                            Text(
+                                text = "${tab.label} ($count)",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+                            )
+                        }
+                    }
+                }
+
+                if (uiState.allSavedIds.isNotEmpty()) {
+                    OutlinedTextField(
+                        value = savedSearch,
+                        onValueChange = { savedSearch = it },
+                        placeholder = { Text("Search saved symbols or notes...") },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                        trailingIcon = {
+                            if (savedSearch.isNotEmpty()) {
+                                IconButton(onClick = { savedSearch = "" }) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Clear")
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+
+        // Category + Sort Chips inside Saved
+        if (uiState.allSavedIds.isNotEmpty()) {
+            item {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(HeritageRepository.badges, key = { it.id }) { badge ->
-                        BadgeCard(
-                            badge = badge,
-                            unlocked = badge.id in uiState.unlockedBadgeIds
+                    item {
+                        FilterChip(
+                            selected = sortMode == SavedSort.RECENT,
+                            onClick = {
+                                sortMode = if (sortMode == SavedSort.RECENT) SavedSort.ALPHA else SavedSort.RECENT
+                            },
+                            label = { Text("Sort: ${sortMode.label}") }
+                        )
+                    }
+                    items(Category.entries) { cat ->
+                        FilterChip(
+                            selected = selectedCategory == cat,
+                            onClick = { selectedCategory = if (selectedCategory == cat) null else cat },
+                            label = { Text(cat.pluralLabel) }
                         )
                     }
                 }
             }
         }
 
-        // Saved Bookmarks
-        item {
-            SectionHeader(
-                title = "Bookmarked Heritage",
-                subtitle = "${uiState.bookmarkedItems.size} saved for offline reading",
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-        }
-
-        if (uiState.bookmarkedItems.isEmpty()) {
+        if (displayedSavedItems.isEmpty()) {
             item {
                 Card(
                     modifier = Modifier
@@ -236,43 +439,90 @@ fun SavedScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.BookmarkBorder,
+                            imageVector = if (selectedTab == SavedTab.FAVORITES)
+                                Icons.Rounded.FavoriteBorder else Icons.Rounded.BookmarkBorder,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(38.dp)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Your vault is ready",
+                            text = when {
+                                savedSearch.isNotBlank() || selectedCategory != null -> "No matching saved items"
+                                selectedTab == SavedTab.FAVORITES -> "No favorites yet"
+                                else -> "Your vault is ready"
+                            },
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Tap the bookmark icon on any symbol or tradition to keep it here.",
+                            text = when {
+                                savedSearch.isNotBlank() || selectedCategory != null ->
+                                    "Try clearing your search or category filter."
+                                selectedTab == SavedTab.FAVORITES ->
+                                    "Tap the heart icon on any symbol detail page to mark it as a favorite."
+                                else ->
+                                    "Tap Bookmark or Heart on any symbol, tradition, or craft to keep it here for offline reference."
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        TextButton(onClick = onOpenExplore) {
-                            Text("Explore Atlas")
+                        TextButton(
+                            onClick = {
+                                if (savedSearch.isNotBlank() || selectedCategory != null) {
+                                    savedSearch = ""
+                                    selectedCategory = null
+                                } else {
+                                    onOpenExplore()
+                                }
+                            }
+                        ) {
+                            Text(if (savedSearch.isNotBlank() || selectedCategory != null) "Clear filters" else "Explore Atlas")
                         }
                     }
                 }
             }
         } else {
-            items(uiState.bookmarkedItems, key = { it.id }) { item ->
-                HeritageRowCard(
+            items(displayedSavedItems, key = { it.id }) { item ->
+                SavedVaultCard(
                     item = item,
-                    isBookmarked = true,
+                    isBookmarked = item.id in uiState.bookmarkedIds,
+                    isFavorite = item.id in uiState.favoriteIds,
+                    note = uiState.personalNotes[item.id],
                     onClick = { onItemClick(item.id) },
                     onToggleBookmark = { onToggleBookmark(item.id) },
+                    onToggleFavorite = { onToggleFavorite(item.id) },
+                    onEditNote = { editingNoteItem = item },
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
             }
         }
 
-        // Settings & Theme
+        // Achievement Badges
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionHeader(
+                    title = "Heritage Badges",
+                    subtitle = "Unlocked as you explore, save & learn",
+                    modifier = Modifier.padding(horizontal = 20.dp)
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(HeritageRepository.badges, key = { it.id }) { badge ->
+                        BadgeCard(
+                            badge = badge,
+                            unlocked = badge.id in uiState.unlockedBadgeIds
+                        )
+                    }
+                }
+            }
+        }
+
+        // Settings & App Shortcuts
         item {
             Column(
                 modifier = Modifier.padding(horizontal = 20.dp),
@@ -367,7 +617,7 @@ fun SavedScreen(
                 SettingsRow(
                     icon = Icons.Rounded.DeleteOutline,
                     title = "Reset Saved Progress",
-                    subtitle = "Clear bookmarks, explored history & quiz stats",
+                    subtitle = "Clear bookmarks, favorites, notes, history & quiz stats",
                     isDestructive = true,
                     onClick = { showResetDialog = true }
                 )
@@ -375,11 +625,81 @@ fun SavedScreen(
         }
     }
 
+    // Add / Edit Reference Note Dialog
+    editingNoteItem?.let { item ->
+        var draft by remember(item.id) { mutableStateOf(uiState.personalNotes[item.id].orEmpty()) }
+        AlertDialog(
+            onDismissRequest = { editingNoteItem = null },
+            title = { Text("Note: ${item.title}") },
+            text = {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it },
+                    placeholder = { Text("Write a personal note for future reference...") },
+                    minLines = 3,
+                    maxLines = 5,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onSaveNote(item.id, draft)
+                        editingNoteItem = null
+                    }
+                ) {
+                    Text("Save Note")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingNoteItem = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showClearSavedDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearSavedDialog = false },
+            title = {
+                Text(
+                    when (selectedTab) {
+                        SavedTab.BOOKMARKS -> "Clear all bookmarks?"
+                        SavedTab.FAVORITES -> "Clear all favorites?"
+                        SavedTab.ALL -> "Clear bookmarks & favorites?"
+                    }
+                )
+            },
+            text = { Text("Your explored history, quiz stats, and badges will remain intact.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        when (selectedTab) {
+                            SavedTab.BOOKMARKS -> onClearBookmarks()
+                            SavedTab.FAVORITES -> onClearFavorites()
+                            SavedTab.ALL -> {
+                                onClearBookmarks()
+                                onClearFavorites()
+                            }
+                        }
+                        showClearSavedDialog = false
+                    }
+                ) {
+                    Text("Clear", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearSavedDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
             title = { Text("Reset progress?") },
-            text = { Text("This clears your bookmarks, explored history, badges, and quiz records.") },
+            text = { Text("This clears your bookmarks, favorites, personal notes, explored history, badges, and quiz records.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -404,7 +724,7 @@ fun SavedScreen(
             title = { Text("Symbola – Cultural Symbols, Traditions & Heritage") },
             text = {
                 Text(
-                    "Symbola – Cultural Symbols, Traditions & Heritage from Around the World is a respectful offline cultural encyclopedia celebrating 46 curated symbols, living traditions, and heritage crafts across six global regions.\n\nEvery symbol illustration is rendered locally as crisp vector art so you can read, compare, listen, study flashcards, and learn anywhere."
+                    "Symbola – Cultural Symbols, Traditions & Heritage from Around the World is a respectful offline cultural encyclopedia celebrating ${HeritageRepository.allItems.size} curated symbols, living traditions, and heritage crafts across six global regions and ${HeritageRepository.worldCountries.size} countries.\n\nEvery illustration is rendered locally as crisp vector art so you can read, bookmark, favorite, annotate, compare, listen, study flashcards, and learn anywhere."
                 )
             },
             confirmButton = {
@@ -417,6 +737,111 @@ fun SavedScreen(
 }
 
 @Composable
+private fun SavedVaultCard(
+    item: HeritageItem,
+    isBookmarked: Boolean,
+    isFavorite: Boolean,
+    note: String?,
+    onClick: () -> Unit,
+    onToggleBookmark: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onEditNote: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                HeritageArtworkMedallion(
+                    item = item,
+                    modifier = Modifier.size(68.dp),
+                    cornerRadius = 14.dp
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    CategoryPill(category = item.category)
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${item.origin} • ${item.eraLabel}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    IconButton(onClick = onToggleFavorite, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                            contentDescription = if (isFavorite) "Remove favorite" else "Add favorite",
+                            tint = if (isFavorite) Color(0xFFC2306E) else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    IconButton(onClick = onToggleBookmark, modifier = Modifier.size(34.dp)) {
+                        Icon(
+                            imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                            contentDescription = if (isBookmarked) "Remove bookmark" else "Add bookmark",
+                            tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onEditNote),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.EditNote,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = if (!note.isNullOrBlank()) note else "Tap to add a personal reference note...",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontStyle = if (note.isNullOrBlank()) FontStyle.Italic else FontStyle.Normal,
+                        color = if (note.isNullOrBlank())
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                        else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun VaultStat(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier,
@@ -425,18 +850,20 @@ private fun VaultStat(label: String, value: String, modifier: Modifier = Modifie
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f))
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 12.dp),
+            modifier = Modifier.padding(vertical = 11.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
             )
         }
     }

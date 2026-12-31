@@ -59,6 +59,9 @@ data class SymbolaUiState(
     val sortOrder: SortOrder = SortOrder.ALPHABETICAL,
     val filteredItems: List<HeritageItem> = HeritageRepository.allItems.sortedBy { it.title },
     val bookmarkedIds: Set<String> = emptySet(),
+    val bookmarkOrder: List<String> = emptyList(),
+    val favoriteIds: Set<String> = emptySet(),
+    val personalNotes: Map<String, String> = emptyMap(),
     val recentlyViewedIds: List<String> = emptyList(),
     val recentSearches: List<String> = emptyList(),
     val exploredIds: Set<String> = emptySet(),
@@ -70,6 +73,12 @@ data class SymbolaUiState(
 ) {
     val bookmarkedItems: List<HeritageItem>
         get() = bookmarkedIds.mapNotNull { HeritageRepository.getItemById(it) }.sortedBy { it.title }
+
+    val favoriteItems: List<HeritageItem>
+        get() = favoriteIds.mapNotNull { HeritageRepository.getItemById(it) }.sortedBy { it.title }
+
+    val allSavedIds: Set<String>
+        get() = bookmarkedIds + favoriteIds
 
     val recentlyViewedItems: List<HeritageItem>
         get() = recentlyViewedIds.mapNotNull { HeritageRepository.getItemById(it) }
@@ -83,6 +92,10 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
 
     private fun loadInitialState(): SymbolaUiState {
         val bookmarks = prefs.getBookmarkedIds()
+        val bookmarkOrder = prefs.getBookmarkOrder().filter { it in bookmarks } +
+            bookmarks.filterNot { it in prefs.getBookmarkOrder() }
+        val favorites = prefs.getFavoriteIds()
+        val notes = prefs.getPersonalNotes()
         val recent = prefs.getRecentlyViewedIds()
         val explored = prefs.getExploredIds()
         val bestScore = prefs.getBestQuizScore()
@@ -106,6 +119,9 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
             themeMode = prefs.getThemeMode(),
             symbolOfTheDay = HeritageRepository.getSymbolOfTheDay(),
             bookmarkedIds = bookmarks,
+            bookmarkOrder = bookmarkOrder,
+            favoriteIds = favorites,
+            personalNotes = notes,
             recentlyViewedIds = recent,
             recentSearches = prefs.getRecentSearches(),
             exploredIds = explored,
@@ -114,7 +130,7 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
             bestStreak = bestStreak,
             unlockedBadgeIds = HeritageRepository.computeUnlockedBadges(
                 exploredIds = explored,
-                bookmarkedIds = bookmarks,
+                bookmarkedIds = bookmarks + favorites,
                 quizzesCompleted = quizCount,
                 bestQuizPercent = bestScore
             )
@@ -479,15 +495,84 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
 
     fun toggleBookmark(itemId: String) {
         _uiState.update { state ->
-            val updated = state.bookmarkedIds.toMutableSet().apply {
-                if (!add(itemId)) remove(itemId)
-            }.toSet()
+            val adding = itemId !in state.bookmarkedIds
+            val updated = if (adding) state.bookmarkedIds + itemId else state.bookmarkedIds - itemId
+            val updatedOrder = if (adding) {
+                listOf(itemId) + state.bookmarkOrder.filterNot { it == itemId }
+            } else {
+                state.bookmarkOrder.filterNot { it == itemId }
+            }
             prefs.setBookmarkedIds(updated)
+            prefs.setBookmarkOrder(updatedOrder)
             state.copy(
                 bookmarkedIds = updated,
+                bookmarkOrder = updatedOrder,
                 unlockedBadgeIds = HeritageRepository.computeUnlockedBadges(
                     exploredIds = state.exploredIds,
-                    bookmarkedIds = updated,
+                    bookmarkedIds = updated + state.favoriteIds,
+                    quizzesCompleted = state.quizzesCompleted,
+                    bestQuizPercent = state.bestQuizScorePercent
+                )
+            )
+        }
+    }
+
+    fun toggleFavorite(itemId: String) {
+        _uiState.update { state ->
+            val updatedFavorites = if (itemId in state.favoriteIds) {
+                state.favoriteIds - itemId
+            } else {
+                state.favoriteIds + itemId
+            }
+            prefs.setFavoriteIds(updatedFavorites)
+            state.copy(
+                favoriteIds = updatedFavorites,
+                unlockedBadgeIds = HeritageRepository.computeUnlockedBadges(
+                    exploredIds = state.exploredIds,
+                    bookmarkedIds = state.bookmarkedIds + updatedFavorites,
+                    quizzesCompleted = state.quizzesCompleted,
+                    bestQuizPercent = state.bestQuizScorePercent
+                )
+            )
+        }
+    }
+
+    fun savePersonalNote(itemId: String, note: String) {
+        val trimmed = note.trim()
+        prefs.setPersonalNote(itemId, trimmed)
+        _uiState.update { state ->
+            val updatedNotes = state.personalNotes.toMutableMap().apply {
+                if (trimmed.isEmpty()) remove(itemId) else put(itemId, trimmed)
+            }.toMap()
+            state.copy(personalNotes = updatedNotes)
+        }
+    }
+
+    fun clearAllBookmarks() {
+        prefs.setBookmarkedIds(emptySet())
+        prefs.setBookmarkOrder(emptyList())
+        _uiState.update { state ->
+            state.copy(
+                bookmarkedIds = emptySet(),
+                bookmarkOrder = emptyList(),
+                unlockedBadgeIds = HeritageRepository.computeUnlockedBadges(
+                    exploredIds = state.exploredIds,
+                    bookmarkedIds = state.favoriteIds,
+                    quizzesCompleted = state.quizzesCompleted,
+                    bestQuizPercent = state.bestQuizScorePercent
+                )
+            )
+        }
+    }
+
+    fun clearAllFavorites() {
+        prefs.setFavoriteIds(emptySet())
+        _uiState.update { state ->
+            state.copy(
+                favoriteIds = emptySet(),
+                unlockedBadgeIds = HeritageRepository.computeUnlockedBadges(
+                    exploredIds = state.exploredIds,
+                    bookmarkedIds = state.bookmarkedIds,
                     quizzesCompleted = state.quizzesCompleted,
                     bestQuizPercent = state.bestQuizScorePercent
                 )
@@ -632,7 +717,11 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { state ->
             state.copy(
                 bookmarkedIds = emptySet(),
+                bookmarkOrder = emptyList(),
+                favoriteIds = emptySet(),
+                personalNotes = emptyMap(),
                 recentlyViewedIds = emptyList(),
+                recentSearches = emptyList(),
                 exploredIds = emptySet(),
                 bestQuizScorePercent = 0,
                 quizzesCompleted = 0,

@@ -39,6 +39,9 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Palette
@@ -49,13 +52,17 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.ZoomIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -88,8 +95,12 @@ import java.util.Locale
 fun DetailScreen(
     itemId: String,
     isBookmarked: Boolean,
+    isFavorite: Boolean,
+    personalNote: String,
     onBack: () -> Unit,
     onToggleBookmark: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onSaveNote: (String) -> Unit,
     onMarkExplored: (String) -> Unit,
     onNavigateToItem: (String) -> Unit,
     onCompareWith: (String) -> Unit
@@ -107,6 +118,7 @@ fun DetailScreen(
     val (previousItem, nextItem) = remember(item.id) { HeritageRepository.getAdjacentItems(item) }
     var isSpeaking by remember { mutableStateOf(false) }
     var showArtworkViewer by remember { mutableStateOf(false) }
+    var showNoteDialog by remember { mutableStateOf(false) }
     var copiedFeedback by remember { mutableStateOf(false) }
 
     val tts = remember(context) {
@@ -261,6 +273,19 @@ fun DetailScreen(
                                     contentDescription = "Share",
                                     tint = Color.White,
                                     modifier = Modifier.size(19.dp)
+                                )
+                            }
+                            IconButton(
+                                onClick = onToggleFavorite,
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .background(Color.Black.copy(alpha = 0.28f), CircleShape)
+                            ) {
+                                Icon(
+                                    imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                                    contentDescription = if (isFavorite) "Remove favorite" else "Favorite",
+                                    tint = if (isFavorite) Color(0xFFFF7AA2) else Color.White,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                             IconButton(
@@ -436,6 +461,58 @@ fun DetailScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
+                }
+            }
+        }
+
+        // Personal Reference Note Card (Bookmark / Study Memo)
+        item {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+                    .clickable { showNoteDialog = true },
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.EditNote,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.tertiary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (personalNote.isNotBlank()) "MY REFERENCE NOTE" else "SAVE A REFERENCE NOTE",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = if (personalNote.isNotBlank()) personalNote
+                            else "Tap to add study notes or memories for future reference.",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontStyle = if (personalNote.isBlank()) FontStyle.Italic else FontStyle.Normal,
+                            color = if (personalNote.isBlank())
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            else MaterialTheme.colorScheme.onSurface,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
@@ -744,6 +821,37 @@ fun DetailScreen(
         ArtworkLightboxDialog(
             item = item,
             onDismiss = { showArtworkViewer = false }
+        )
+    }
+
+    if (showNoteDialog) {
+        var draftNote by remember(item.id, personalNote) { mutableStateOf(personalNote) }
+        AlertDialog(
+            onDismissRequest = { showNoteDialog = false },
+            title = { Text("Reference Note") },
+            text = {
+                OutlinedTextField(
+                    value = draftNote,
+                    onValueChange = { draftNote = it },
+                    placeholder = { Text("Add study notes, symbolism insights, or travel memories...") },
+                    minLines = 3,
+                    maxLines = 5,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onSaveNote(draftNote)
+                        showNoteDialog = false
+                    }
+                ) {
+                    Text("Save Note")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNoteDialog = false }) { Text("Cancel") }
+            }
         )
     }
 }

@@ -22,6 +22,41 @@ class UserPreferences(context: Context) {
     fun setBookmarkedIds(ids: Set<String>) =
         prefs.edit().putStringSet(KEY_BOOKMARKS, ids).apply()
 
+    fun getBookmarkOrder(): List<String> {
+        val raw = prefs.getString(KEY_BOOKMARK_ORDER, "") ?: ""
+        return if (raw.isBlank()) emptyList() else raw.split(",").filter { it.isNotBlank() }
+    }
+
+    fun setBookmarkOrder(ids: List<String>) =
+        prefs.edit().putString(KEY_BOOKMARK_ORDER, ids.joinToString(",")).apply()
+
+    fun getFavoriteIds(): Set<String> =
+        prefs.getStringSet(KEY_FAVORITES, emptySet())?.toSet() ?: emptySet()
+
+    fun setFavoriteIds(ids: Set<String>) =
+        prefs.edit().putStringSet(KEY_FAVORITES, ids).apply()
+
+    fun getPersonalNotes(): Map<String, String> {
+        val result = mutableMapOf<String, String>()
+        prefs.all.forEach { (key, value) ->
+            if (key.startsWith(KEY_NOTE_PREFIX) && value is String && value.isNotBlank()) {
+                result[key.removePrefix(KEY_NOTE_PREFIX)] = value
+            }
+        }
+        return result
+    }
+
+    fun setPersonalNote(itemId: String, note: String) {
+        val trimmed = note.trim()
+        val editor = prefs.edit()
+        if (trimmed.isEmpty()) {
+            editor.remove("$KEY_NOTE_PREFIX$itemId")
+        } else {
+            editor.putString("$KEY_NOTE_PREFIX$itemId", trimmed)
+        }
+        editor.apply()
+    }
+
     fun getRecentlyViewedIds(): List<String> {
         val raw = prefs.getString(KEY_RECENT, "") ?: ""
         return if (raw.isBlank()) emptyList() else raw.split(",").filter { it.isNotBlank() }
@@ -203,6 +238,9 @@ class UserPreferences(context: Context) {
         private const val KEY_ONBOARDING_DONE = "onboarding_done"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_BOOKMARKS = "bookmarks"
+        private const val KEY_BOOKMARK_ORDER = "bookmark_order"
+        private const val KEY_FAVORITES = "favorites"
+        private const val KEY_NOTE_PREFIX = "personal_note_"
         private const val KEY_RECENT = "recently_viewed"
         private const val KEY_EXPLORED = "explored_ids"
         private const val KEY_QUIZ_BEST = "quiz_best_score"

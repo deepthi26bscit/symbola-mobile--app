@@ -239,4 +239,17 @@ class HeritageRepositoryTest {
         val japanMatches = HeritageRepository.getCountriesForRegion(query = "torii")
         assertTrue(japanMatches.any { it.id == "japan" })
     }
+
+    @Test
+    fun savedBookmarksAndFavoritesUnlockCuratorBadge() {
+        val combinedSaved = setOf("lotus", "ankh", "vilakku") + setOf("kintsugi", "koru")
+        val unlocked = HeritageRepository.computeUnlockedBadges(
+            exploredIds = setOf("lotus"),
+            bookmarkedIds = combinedSaved,
+            quizzesCompleted = 0,
+            bestQuizPercent = 0
+        )
+        assertTrue("collector" in unlocked)
+        assertTrue("first_discovery" in unlocked)
+    }
 }
