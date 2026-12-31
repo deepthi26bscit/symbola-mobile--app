@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import com.symbola.heritage.data.auth.AdminAuthManager
 import com.symbola.heritage.data.auth.AuthValidator
 import com.symbola.heritage.data.auth.OtpRecoveryManager
+import com.symbola.heritage.data.db.SymbolaDatabaseHelper
 import com.symbola.heritage.data.model.AdminReport
 import com.symbola.heritage.data.model.Category
 import com.symbola.heritage.data.model.HeritageItem
@@ -94,6 +95,9 @@ data class SymbolaUiState(
 
 class SymbolaViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = UserPreferences(application.applicationContext)
+    private val db = SymbolaDatabaseHelper(application.applicationContext).apply {
+        seedCulturalItemsIfEmpty(HeritageRepository.allItems)
+    }
     private val otpRecoveryManager = OtpRecoveryManager()
 
     private val _uiState = MutableStateFlow(loadInitialState())
@@ -195,6 +199,7 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         val salt = AuthValidator.generateSalt()
         val hash = AuthValidator.hashPassword(password, salt)
         prefs.saveAccountCredentials(name, normalizedEmail, normalizedMobile, salt, hash)
+        db.upsertUser(normalizedEmail, name, normalizedMobile, salt, hash)
         prefs.setRegisteredUserCount(updatedCount)
         prefs.setSignedInSession(name, normalizedEmail, normalizedMobile, rememberMe)
         _uiState.update {
@@ -271,6 +276,13 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         prefs.saveAccountCredentials(
             prefs.getRegisteredName(),
             normalizedEmail,
+            prefs.getRegisteredMobile(),
+            newSalt,
+            newHash
+        )
+        db.upsertUser(
+            normalizedEmail,
+            prefs.getRegisteredName(),
             prefs.getRegisteredMobile(),
             newSalt,
             newHash
@@ -392,6 +404,17 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         prefs.setAdminPhone(cleanPhone)
         prefs.setAdminRoleTitle(cleanRole)
         prefs.setAdminBio(cleanBio)
+        db.upsertAdmin(
+            email = cleanEmail,
+            displayName = cleanName,
+            phone = cleanPhone,
+            roleTitle = cleanRole,
+            bio = cleanBio,
+            passwordSalt = prefs.getAdminSalt(),
+            passwordHash = prefs.getAdminHash(),
+            failedAttempts = prefs.getAdminFailedAttempts(),
+            lockedUntilMs = prefs.getAdminLockedUntilMs()
+        )
 
         _uiState.update {
             it.copy(
