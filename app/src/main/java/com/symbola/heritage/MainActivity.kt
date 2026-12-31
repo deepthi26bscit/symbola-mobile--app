@@ -49,10 +49,12 @@ import com.symbola.heritage.ui.screens.SearchScreen
 import com.symbola.heritage.ui.screens.TamilNaduHeritageScreen
 import com.symbola.heritage.ui.screens.TimelineScreen
 import com.symbola.heritage.ui.screens.UserDashboardScreen
+import com.symbola.heritage.ui.screens.WelcomeScreen
 import com.symbola.heritage.ui.theme.SymbolaTheme
 import com.symbola.heritage.viewmodel.SymbolaViewModel
 
 private sealed class ScreenRoute(val route: String) {
+    data object Welcome : ScreenRoute("welcome")
     data object Onboarding : ScreenRoute("onboarding")
     data object Login : ScreenRoute("login")
     data object Register : ScreenRoute("register")
@@ -127,6 +129,20 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
         navController.navigate(ScreenRoute.Detail.createRoute(itemId))
     }
 
+    val navigateAfterAuth: (String, String) -> Unit = { targetRoute, fallbackPopRoute ->
+        viewModel.completeOnboarding()
+        val hasWelcome = runCatching {
+            navController.getBackStackEntry(ScreenRoute.Welcome.route)
+        }.isSuccess
+        navController.navigate(targetRoute) {
+            if (hasWelcome) {
+                popUpTo(ScreenRoute.Welcome.route) { inclusive = true }
+            } else {
+                popUpTo(fallbackPopRoute) { inclusive = true }
+            }
+        }
+    }
+
     SymbolaTheme(themeMode = uiState.themeMode) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
@@ -163,16 +179,38 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = if (uiState.onboardingDone)
-                    ScreenRoute.Home.route else ScreenRoute.Onboarding.route,
+                startDestination = if (uiState.isSignedIn || uiState.onboardingDone)
+                    ScreenRoute.Home.route else ScreenRoute.Welcome.route,
                 modifier = if (showBottomBar) Modifier.padding(innerPadding) else Modifier
             ) {
+                composable(ScreenRoute.Welcome.route) {
+                    WelcomeScreen(
+                        onLoginClick = {
+                            navController.navigate(ScreenRoute.Login.route)
+                        },
+                        onSignUpClick = {
+                            navController.navigate(ScreenRoute.Register.route)
+                        },
+                        onContinueAsGuest = {
+                            viewModel.completeOnboarding()
+                            navController.navigate(ScreenRoute.Home.route) {
+                                popUpTo(ScreenRoute.Welcome.route) { inclusive = true }
+                            }
+                        },
+                        onOpenTour = {
+                            navController.navigate(ScreenRoute.Onboarding.route)
+                        }
+                    )
+                }
+
                 composable(ScreenRoute.Onboarding.route) {
                     OnboardingScreen(
                         onFinish = {
-                            viewModel.completeOnboarding()
-                            navController.navigate(ScreenRoute.Login.route) {
-                                popUpTo(ScreenRoute.Onboarding.route) { inclusive = true }
+                            val popped = navController.popBackStack(ScreenRoute.Welcome.route, inclusive = false)
+                            if (!popped) {
+                                navController.navigate(ScreenRoute.Welcome.route) {
+                                    popUpTo(ScreenRoute.Onboarding.route) { inclusive = true }
+                                }
                             }
                         }
                     )
@@ -187,14 +225,15 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onSignIn = { email, password, rememberMe ->
                             val err = viewModel.signIn(email, password, rememberMe)
                             if (err == null) {
-                                navController.navigate(ScreenRoute.UserDashboard.route) {
-                                    popUpTo(ScreenRoute.Login.route) { inclusive = true }
-                                }
+                                navigateAfterAuth(ScreenRoute.UserDashboard.route, ScreenRoute.Login.route)
                             }
                             err
                         },
                         onNavigateToRegister = {
-                            navController.navigate(ScreenRoute.Register.route)
+                            val poppedToRegister = navController.popBackStack(ScreenRoute.Register.route, inclusive = false)
+                            if (!poppedToRegister) {
+                                navController.navigate(ScreenRoute.Register.route)
+                            }
                         },
                         onNavigateToAdmin = {
                             if (uiState.isAdminSignedIn) {
@@ -205,9 +244,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         },
                         onResetPassword = viewModel::resetPassword,
                         onContinueAsGuest = {
-                            navController.navigate(ScreenRoute.Home.route) {
-                                popUpTo(ScreenRoute.Login.route) { inclusive = true }
-                            }
+                            navigateAfterAuth(ScreenRoute.Home.route, ScreenRoute.Login.route)
                         }
                     )
                 }
@@ -225,17 +262,20 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                                 rememberMe = rememberMe
                             )
                             if (err == null) {
-                                navController.navigate(ScreenRoute.UserDashboard.route) {
-                                    popUpTo(ScreenRoute.Login.route) { inclusive = true }
-                                }
+                                navigateAfterAuth(ScreenRoute.UserDashboard.route, ScreenRoute.Register.route)
                             }
                             err
                         },
-                        onNavigateToLogin = { navController.popBackStack() },
-                        onContinueAsGuest = {
-                            navController.navigate(ScreenRoute.Home.route) {
-                                popUpTo(ScreenRoute.Login.route) { inclusive = true }
+                        onNavigateToLogin = {
+                            val poppedToLogin = navController.popBackStack(ScreenRoute.Login.route, inclusive = false)
+                            if (!poppedToLogin) {
+                                navController.navigate(ScreenRoute.Login.route) {
+                                    popUpTo(ScreenRoute.Register.route) { inclusive = true }
+                                }
                             }
+                        },
+                        onContinueAsGuest = {
+                            navigateAfterAuth(ScreenRoute.Home.route, ScreenRoute.Register.route)
                         }
                     )
                 }
@@ -454,7 +494,12 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                                 navController.navigate(ScreenRoute.AdminLogin.route)
                             }
                         },
-                        onSignOut = viewModel::signOut
+                        onSignOut = {
+                            viewModel.signOut()
+                            navController.navigate(ScreenRoute.Welcome.route) {
+                                popUpTo(0) { inclusive = true }
+                            }
+                        }
                     )
                 }
 
