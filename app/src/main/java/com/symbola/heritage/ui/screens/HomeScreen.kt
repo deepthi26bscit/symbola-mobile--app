@@ -33,6 +33,15 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Quiz
@@ -127,8 +136,11 @@ fun HomeScreen(
     onOpenQuiz: () -> Unit,
     onOpenTimeline: () -> Unit,
     onOpenCompare: () -> Unit,
-    onCycleTheme: () -> Unit
+    onCycleTheme: () -> Unit,
+    onMarkNotificationRead: (String) -> Unit,
+    onMarkAllNotificationsRead: () -> Unit
 ) {
+    var showNotificationsSheet by remember { mutableStateOf(false) }
     val dailyItem = uiState.symbolOfTheDay
     val featuredFestival = HeritageRepository.getItemById("diwali") ?: HeritageRepository.traditions.first()
     val featuredCraft = HeritageRepository.getItemById("kente") ?: HeritageRepository.livingHeritage.first()
@@ -165,9 +177,11 @@ fun HomeScreen(
                         themeMode = uiState.themeMode,
                         exploredCount = uiState.exploredIds.size,
                         totalCount = HeritageRepository.allItems.size,
+                        unreadNotifications = uiState.unreadNotificationCount,
                         horizontalPadding = horizontalPadding,
                         onSearchTap = { onOpenSearchWithQuery("") },
                         onOpenDashboard = onOpenDashboard,
+                        onOpenNotifications = { showNotificationsSheet = true },
                         onCycleTheme = onCycleTheme
                     )
                 }
@@ -440,6 +454,130 @@ fun HomeScreen(
             }
         }
     }
+
+    if (showNotificationsSheet) {
+        NotificationsModalSheet(
+            readIds = uiState.readNotificationIds,
+            onDismiss = { showNotificationsSheet = false },
+            onMarkAllRead = onMarkAllNotificationsRead,
+            onOpenNotification = { notif ->
+                onMarkNotificationRead(notif.id)
+                showNotificationsSheet = false
+                notif.linkedItemId?.let(onItemClick)
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NotificationsModalSheet(
+    readIds: Set<String>,
+    onDismiss: () -> Unit,
+    onMarkAllRead: () -> Unit,
+    onOpenNotification: (com.symbola.heritage.data.model.CulturalNotification) -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "Notifications & Announcements",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    Text(
+                        text = "Cultural spotlights, festival alerts & artwork highlights",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                TextButton(onClick = onMarkAllRead) {
+                    Text("Mark all read")
+                }
+            }
+
+            HeritageRepository.culturalNotifications.forEach { notif ->
+                val isRead = notif.id in readIds
+                val linkedItem = notif.linkedItemId?.let { HeritageRepository.getItemById(it) }
+                Card(
+                    onClick = { onOpenNotification(notif) },
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isRead) {
+                            MaterialTheme.colorScheme.surface
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+                        }
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        if (isRead) MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                        else MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (linkedItem != null) {
+                            HeritageArtworkMedallion(
+                                item = linkedItem,
+                                circular = true,
+                                modifier = Modifier.size(48.dp)
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${notif.tag} • ${notif.timeLabel}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                if (!isRead) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .background(MaterialTheme.colorScheme.primary, CircleShape)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = notif.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = notif.message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -447,9 +585,11 @@ private fun HomeCulturalHeroHeader(
     themeMode: ThemeMode,
     exploredCount: Int,
     totalCount: Int,
+    unreadNotifications: Int,
     horizontalPadding: androidx.compose.ui.unit.Dp,
     onSearchTap: () -> Unit,
     onOpenDashboard: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onCycleTheme: () -> Unit
 ) {
     Box(
@@ -516,6 +656,26 @@ private fun HomeCulturalHeroHeader(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    IconButton(
+                        onClick = onOpenNotifications,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .background(Color.White.copy(alpha = 0.14f), CircleShape)
+                    ) {
+                        BadgedBox(
+                            badge = {
+                                if (unreadNotifications > 0) {
+                                    Badge { Text("$unreadNotifications") }
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Notifications,
+                                contentDescription = "Notifications & Announcements",
+                                tint = Color(0xFFFAF4EA)
+                            )
+                        }
+                    }
                     IconButton(
                         onClick = onOpenDashboard,
                         modifier = Modifier

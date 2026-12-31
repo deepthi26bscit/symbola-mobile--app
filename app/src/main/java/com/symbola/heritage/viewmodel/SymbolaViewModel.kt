@@ -74,8 +74,11 @@ data class SymbolaUiState(
     val quizzesCompleted: Int = 0,
     val bestStreak: Int = 0,
     val unlockedBadgeIds: Set<String> = emptySet(),
+    val readNotificationIds: Set<String> = emptySet(),
     val quizState: QuizSessionState = QuizSessionState()
 ) {
+    val unreadNotificationCount: Int
+        get() = HeritageRepository.culturalNotifications.count { it.id !in readNotificationIds }
     val bookmarkedItems: List<HeritageItem>
         get() = bookmarkedIds.mapNotNull { HeritageRepository.getItemById(it) }.sortedBy { it.title }
 
@@ -138,6 +141,7 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
             bestQuizScorePercent = bestScore,
             quizzesCompleted = quizCount,
             bestStreak = bestStreak,
+            readNotificationIds = prefs.getReadNotificationIds(),
             unlockedBadgeIds = HeritageRepository.computeUnlockedBadges(
                 exploredIds = explored,
                 bookmarkedIds = bookmarks + favorites,
@@ -145,6 +149,20 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
                 bestQuizPercent = bestScore
             )
         )
+    }
+
+    fun markNotificationRead(notificationId: String) {
+        _uiState.update { state ->
+            val updated = state.readNotificationIds + notificationId
+            prefs.setReadNotificationIds(updated)
+            state.copy(readNotificationIds = updated)
+        }
+    }
+
+    fun markAllNotificationsRead() {
+        val allIds = HeritageRepository.culturalNotifications.map { it.id }.toSet()
+        prefs.setReadNotificationIds(allIds)
+        _uiState.update { it.copy(readNotificationIds = allIds) }
     }
 
     fun completeOnboarding() {

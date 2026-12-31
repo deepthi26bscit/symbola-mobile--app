@@ -196,6 +196,13 @@ class UserPreferences(context: Context) {
         prefs.edit().putStringSet(KEY_ADMIN_RESOLVED_REPORTS, ids).apply()
     }
 
+    fun getReadNotificationIds(): Set<String> =
+        prefs.getStringSet(KEY_READ_NOTIFICATIONS, emptySet())?.toSet() ?: emptySet()
+
+    fun setReadNotificationIds(ids: Set<String>) {
+        prefs.edit().putStringSet(KEY_READ_NOTIFICATIONS, ids).apply()
+    }
+
     fun getRecentSearches(): List<String> {
         val raw = prefs.getString(KEY_RECENT_SEARCHES, "") ?: ""
         return if (raw.isBlank()) emptyList()
@@ -285,6 +292,7 @@ class UserPreferences(context: Context) {
         private const val KEY_ADMIN_LOCKED_UNTIL = "admin_auth_locked_until"
         private const val KEY_ADMIN_REVIEWED_REPORTS = "admin_reviewed_reports"
         private const val KEY_ADMIN_RESOLVED_REPORTS = "admin_resolved_reports"
+        private const val KEY_READ_NOTIFICATIONS = "read_notifications"
         private const val KEY_RECENT_SEARCHES = "recent_searches"
     }
 }

@@ -46,6 +46,15 @@ data class ColorMeaning(
     val meaning: String
 )
 
+data class CulturalNotification(
+    val id: String,
+    val title: String,
+    val message: String,
+    val tag: String,
+    val timeLabel: String,
+    val linkedItemId: String? = null
+)
+
 data class HeritageItem(
     val id: String,
     val title: String,

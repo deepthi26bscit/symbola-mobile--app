@@ -2,6 +2,7 @@ package com.symbola.heritage.data.repository
 
 import com.symbola.heritage.data.model.AchievementBadge
 import com.symbola.heritage.data.model.Category
+import com.symbola.heritage.data.model.CulturalNotification
 import com.symbola.heritage.data.model.HeritageItem
 import com.symbola.heritage.data.model.QuizMode
 import com.symbola.heritage.data.model.QuizQuestion
@@ -343,6 +344,49 @@ object HeritageRepository {
     private val itemByIdMap: Map<String, HeritageItem> = allItems.associateBy { it.id }
 
     fun getItemById(id: String): HeritageItem? = itemByIdMap[id]
+
+    val culturalNotifications: List<CulturalNotification> = listOf(
+        CulturalNotification(
+            id = "notif_spotlight_lotus",
+            title = "Cultural Spotlight: Sacred Lotus",
+            message = "Explore the Sacred Lotus (Padma) artwork, symbolism of purity, and historical roots across India and Asia.",
+            tag = "Cultural Image",
+            timeLabel = "Today",
+            linkedItemId = "lotus"
+        ),
+        CulturalNotification(
+            id = "notif_unesco_brihadeeswarar",
+            title = "UNESCO Heritage: Brihadeeswarar Temple",
+            message = "Discover the 11th-century Chola granite marvel in Thanjavur with full architectural history and vector emblem.",
+            tag = "Announcement",
+            timeLabel = "Today",
+            linkedItemId = "brihadeeswarar_temple"
+        ),
+        CulturalNotification(
+            id = "notif_new_categories",
+            title = "New Categories Available",
+            message = "Browse Traditional Art, Religion, History, Monuments, and Living Heritage in the Atlas and Smart Search.",
+            tag = "App Update",
+            timeLabel = "2h ago",
+            linkedItemId = "thanjavur_painting"
+        ),
+        CulturalNotification(
+            id = "notif_festival_pongal",
+            title = "Festival Heritage: Thai Pongal",
+            message = "Learn the harvest traditions, kolam art, and cultural importance of Tamil Nadu's four-day Thanksgiving festival.",
+            tag = "Tradition",
+            timeLabel = "1d ago",
+            linkedItemId = "pongal"
+        ),
+        CulturalNotification(
+            id = "notif_symbol_ankh",
+            title = "World Symbol: Egyptian Ankh",
+            message = "Tap to view the Ankh emblem, phonetic pronunciation, and its meaning as the Key of Life.",
+            tag = "Cultural Image",
+            timeLabel = "2d ago",
+            linkedItemId = "ankh"
+        )
+    )
 
     fun getRelatedItems(item: HeritageItem): List<HeritageItem> =
         item.relatedIds.mapNotNull { itemByIdMap[it] }

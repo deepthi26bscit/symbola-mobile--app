@@ -440,7 +440,9 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onOpenQuiz = { navigateToTab(ScreenRoute.Quiz.route) },
                         onOpenTimeline = { navigateToTab(ScreenRoute.Timeline.route) },
                         onOpenCompare = { navController.navigate(ScreenRoute.Compare.createRoute("lotus")) },
-                        onCycleTheme = viewModel::cycleThemeMode
+                        onCycleTheme = viewModel::cycleThemeMode,
+                        onMarkNotificationRead = viewModel::markNotificationRead,
+                        onMarkAllNotificationsRead = viewModel::markAllNotificationsRead
                     )
                 }
 
