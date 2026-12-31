@@ -82,6 +82,8 @@ fun LoginScreen(
     onSignIn: (email: String, password: String, rememberMe: Boolean) -> String?,
     onNavigateToRegister: () -> Unit,
     onNavigateToAdmin: () -> Unit,
+    onRequestRecoveryOtp: (email: String) -> Pair<String?, String?>,
+    onVerifyRecoveryOtp: (email: String, otp: String) -> String?,
     onResetPassword: (email: String, newPassword: String) -> String?,
     onContinueAsGuest: () -> Unit
 ) {
@@ -472,6 +474,8 @@ fun LoginScreen(
         ForgotPasswordDialog(
             initialEmail = email,
             onDismiss = { showForgotDialog = false },
+            onRequestOtp = onRequestRecoveryOtp,
+            onVerifyOtp = onVerifyRecoveryOtp,
             onResetPassword = onResetPassword
         )
     }
@@ -509,124 +513,286 @@ private fun authFieldColors() = OutlinedTextFieldDefaults.colors(
     unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
 )
 
+private enum class RecoveryStep {
+    ENTER_EMAIL,
+    VERIFY_OTP,
+    NEW_PASSWORD,
+    DONE
+}
+
 @Composable
 private fun ForgotPasswordDialog(
     initialEmail: String,
     onDismiss: () -> Unit,
+    onRequestOtp: (email: String) -> Pair<String?, String?>,
+    onVerifyOtp: (email: String, otp: String) -> String?,
     onResetPassword: (email: String, newPassword: String) -> String?
 ) {
+    var step by remember { mutableStateOf(RecoveryStep.ENTER_EMAIL) }
     var resetEmail by remember { mutableStateOf(initialEmail) }
+    var issuedOtp by remember { mutableStateOf<String?>(null) }
+    var otpInput by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
+    var confirmNewPassword by remember { mutableStateOf("") }
     var showNewPassword by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
-    var resetDone by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = if (resetDone) "Password Updated" else "Reset Password",
+                text = when (step) {
+                    RecoveryStep.ENTER_EMAIL -> "Recover Account"
+                    RecoveryStep.VERIFY_OTP -> "Email OTP Verification"
+                    RecoveryStep.NEW_PASSWORD -> "Set New Password"
+                    RecoveryStep.DONE -> "Password Updated"
+                },
                 style = MaterialTheme.typography.headlineSmall
             )
         },
         text = {
-            if (resetDone) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = null,
-                        tint = SuccessGreen,
-                        modifier = Modifier.size(28.dp)
-                    )
-                    Text(
-                        text = "Your local password for $resetEmail has been reset. You can now sign in with your new password.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+            when (step) {
+                RecoveryStep.DONE -> {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = SuccessGreen,
+                            modifier = Modifier.size(28.dp)
+                        )
+                        Text(
+                            text = "Your account for $resetEmail has been verified and your password has been reset. You can now sign in.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = "Enter your registered email and choose a new password to reset access on this device.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedTextField(
-                        value = resetEmail,
-                        onValueChange = {
-                            resetEmail = it
-                            errorMsg = null
-                        },
-                        label = { Text("Email Address") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = newPassword,
-                        onValueChange = {
-                            newPassword = it
-                            errorMsg = null
-                        },
-                        label = { Text("New Password") },
-                        singleLine = true,
-                        visualTransformation = if (showNewPassword)
-                            VisualTransformation.None else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            IconButton(onClick = { showNewPassword = !showNewPassword }) {
-                                Icon(
-                                    imageVector = if (showNewPassword)
-                                        Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = if (showNewPassword) "Hide password" else "Show password"
+
+                RecoveryStep.ENTER_EMAIL -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = "Enter your registered email address to receive a 6-digit verification OTP.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedTextField(
+                            value = resetEmail,
+                            onValueChange = {
+                                resetEmail = it
+                                errorMsg = null
+                            },
+                            label = { Text("Registered Email") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (!errorMsg.isNullOrBlank()) {
+                            Text(
+                                text = errorMsg!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                }
+
+                RecoveryStep.VERIFY_OTP -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.7f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.4f))
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "Offline Verification Code (expires in 5 min)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Your 6-digit OTP for ${resetEmail.trim()}: ${issuedOtp.orEmpty()}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    if (!errorMsg.isNullOrBlank()) {
-                        Text(
-                            text = errorMsg!!,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
+                        }
+
+                        OutlinedTextField(
+                            value = otpInput,
+                            onValueChange = { input ->
+                                val digits = input.filter { it.isDigit() }.take(6)
+                                otpInput = digits
+                                errorMsg = null
+                            },
+                            label = { Text("6-Digit OTP") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
                         )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            TextButton(
+                                onClick = {
+                                    val (code, err) = onRequestOtp(resetEmail)
+                                    if (err == null && code != null) {
+                                        issuedOtp = code
+                                        otpInput = ""
+                                        errorMsg = null
+                                    } else {
+                                        errorMsg = err
+                                    }
+                                }
+                            ) {
+                                Text("Resend OTP")
+                            }
+                        }
+
+                        if (!errorMsg.isNullOrBlank()) {
+                            Text(
+                                text = errorMsg!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                }
+
+                RecoveryStep.NEW_PASSWORD -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = "Email verified. Choose a new password for ${resetEmail.trim()}.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedTextField(
+                            value = newPassword,
+                            onValueChange = {
+                                newPassword = it
+                                errorMsg = null
+                            },
+                            label = { Text("New Password") },
+                            singleLine = true,
+                            visualTransformation = if (showNewPassword)
+                                VisualTransformation.None else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                IconButton(onClick = { showNewPassword = !showNewPassword }) {
+                                    Icon(
+                                        imageVector = if (showNewPassword)
+                                            Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                        contentDescription = if (showNewPassword) "Hide password" else "Show password"
+                                    )
+                                }
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = confirmNewPassword,
+                            onValueChange = {
+                                confirmNewPassword = it
+                                errorMsg = null
+                            },
+                            label = { Text("Confirm New Password") },
+                            singleLine = true,
+                            visualTransformation = if (showNewPassword)
+                                VisualTransformation.None else PasswordVisualTransformation(),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (!errorMsg.isNullOrBlank()) {
+                            Text(
+                                text = errorMsg!!,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
                 }
             }
         },
         confirmButton = {
-            if (resetDone) {
-                Button(onClick = onDismiss) {
-                    Text("Back to Sign In")
+            when (step) {
+                RecoveryStep.DONE -> {
+                    Button(onClick = onDismiss) {
+                        Text("Back to Sign In")
+                    }
                 }
-            } else {
-                Button(
-                    onClick = {
-                        val eErr = AuthValidator.validateEmail(resetEmail)
-                        val pErr = AuthValidator.validatePassword(newPassword)
-                        if (eErr != null) {
-                            errorMsg = eErr
-                        } else if (pErr != null) {
-                            errorMsg = pErr
-                        } else {
-                            val resultErr = onResetPassword(resetEmail, newPassword)
-                            if (resultErr == null) {
-                                resetDone = true
+
+                RecoveryStep.ENTER_EMAIL -> {
+                    Button(
+                        onClick = {
+                            val (code, err) = onRequestOtp(resetEmail)
+                            if (err == null && code != null) {
+                                issuedOtp = code
+                                otpInput = ""
+                                errorMsg = null
+                                step = RecoveryStep.VERIFY_OTP
                             } else {
-                                errorMsg = resultErr
+                                errorMsg = err ?: "Unable to generate OTP."
                             }
                         }
+                    ) {
+                        Text("Send OTP")
                     }
-                ) {
-                    Text("Reset Password")
+                }
+
+                RecoveryStep.VERIFY_OTP -> {
+                    Button(
+                        onClick = {
+                            val err = onVerifyOtp(resetEmail, otpInput)
+                            if (err == null) {
+                                errorMsg = null
+                                step = RecoveryStep.NEW_PASSWORD
+                            } else {
+                                errorMsg = err
+                            }
+                        }
+                    ) {
+                        Text("Verify OTP")
+                    }
+                }
+
+                RecoveryStep.NEW_PASSWORD -> {
+                    Button(
+                        onClick = {
+                            val pErr = AuthValidator.validatePassword(newPassword)
+                            val cErr = AuthValidator.validateConfirmPassword(newPassword, confirmNewPassword)
+                            if (pErr != null) {
+                                errorMsg = pErr
+                            } else if (cErr != null) {
+                                errorMsg = cErr
+                            } else {
+                                val resultErr = onResetPassword(resetEmail, newPassword)
+                                if (resultErr == null) {
+                                    errorMsg = null
+                                    step = RecoveryStep.DONE
+                                } else {
+                                    errorMsg = resultErr
+                                }
+                            }
+                        }
+                    ) {
+                        Text("Reset Password")
+                    }
                 }
             }
         },
         dismissButton = {
-            if (!resetDone) {
+            if (step != RecoveryStep.DONE) {
                 TextButton(onClick = onDismiss) {
                     Text("Cancel")
                 }

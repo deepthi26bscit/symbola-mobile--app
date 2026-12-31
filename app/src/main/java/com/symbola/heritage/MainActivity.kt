@@ -242,6 +242,8 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                                 navController.navigate(ScreenRoute.AdminLogin.route)
                             }
                         },
+                        onRequestRecoveryOtp = viewModel::requestRecoveryOtp,
+                        onVerifyRecoveryOtp = viewModel::verifyRecoveryOtp,
                         onResetPassword = viewModel::resetPassword,
                         onContinueAsGuest = {
                             navigateAfterAuth(ScreenRoute.Home.route, ScreenRoute.Login.route)

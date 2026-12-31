@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.symbola.heritage.data.auth.AdminAuthManager
 import com.symbola.heritage.data.auth.AuthValidator
+import com.symbola.heritage.data.auth.OtpRecoveryManager
 import com.symbola.heritage.data.model.AdminReport
 import com.symbola.heritage.data.model.Category
 import com.symbola.heritage.data.model.HeritageItem
@@ -86,6 +87,7 @@ data class SymbolaUiState(
 
 class SymbolaViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = UserPreferences(application.applicationContext)
+    private val otpRecoveryManager = OtpRecoveryManager()
 
     private val _uiState = MutableStateFlow(loadInitialState())
     val uiState: StateFlow<SymbolaUiState> = _uiState.asStateFlow()
@@ -217,6 +219,17 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         }
         return null
     }
+
+    fun requestRecoveryOtp(email: String): Pair<String?, String?> {
+        val result = otpRecoveryManager.requestOtp(
+            registeredEmail = prefs.getRegisteredEmail(),
+            inputEmail = email
+        )
+        return result.otpCode to result.error
+    }
+
+    fun verifyRecoveryOtp(email: String, otp: String): String? =
+        otpRecoveryManager.verifyOtp(inputEmail = email, inputOtp = otp)
 
     fun resetPassword(email: String, newPassword: String): String? {
         AuthValidator.validateEmail(email)?.let { return it }
