@@ -166,6 +166,22 @@ class UserPreferences(context: Context) {
         prefs.edit().putInt(KEY_REG_USER_COUNT, count.coerceAtLeast(0)).apply()
     }
 
+    fun getAdminName(): String = prefs.getString(KEY_ADMIN_NAME, "") ?: ""
+    fun setAdminName(name: String) = prefs.edit().putString(KEY_ADMIN_NAME, name.trim()).apply()
+
+    fun getAdminPhone(): String = prefs.getString(KEY_ADMIN_PHONE, "") ?: ""
+    fun setAdminPhone(phone: String) = prefs.edit().putString(KEY_ADMIN_PHONE, phone.trim()).apply()
+
+    fun getAdminRoleTitle(): String =
+        prefs.getString(KEY_ADMIN_ROLE, "Lead Heritage Administrator") ?: "Lead Heritage Administrator"
+    fun setAdminRoleTitle(role: String) = prefs.edit().putString(KEY_ADMIN_ROLE, role.trim()).apply()
+
+    fun getAdminBio(): String = prefs.getString(KEY_ADMIN_BIO, "") ?: ""
+    fun setAdminBio(bio: String) = prefs.edit().putString(KEY_ADMIN_BIO, bio.trim()).apply()
+
+    fun setAdminEmail(email: String) =
+        prefs.edit().putString(KEY_ADMIN_EMAIL, email.trim().lowercase()).apply()
+
     fun getReviewedReportIds(): Set<String> =
         prefs.getStringSet(KEY_ADMIN_REVIEWED_REPORTS, emptySet())?.toSet() ?: emptySet()
 
@@ -258,6 +274,10 @@ class UserPreferences(context: Context) {
         private const val KEY_REG_HASH = "auth_reg_hash"
         private const val KEY_REG_USER_COUNT = "auth_reg_user_count"
         private const val KEY_ADMIN_EMAIL = "admin_auth_email"
+        private const val KEY_ADMIN_NAME = "admin_profile_name"
+        private const val KEY_ADMIN_PHONE = "admin_profile_phone"
+        private const val KEY_ADMIN_ROLE = "admin_profile_role"
+        private const val KEY_ADMIN_BIO = "admin_profile_bio"
         private const val KEY_ADMIN_SALT = "admin_auth_salt"
         private const val KEY_ADMIN_HASH = "admin_auth_hash"
         private const val KEY_ADMIN_SIGNED_IN = "admin_auth_signed_in"

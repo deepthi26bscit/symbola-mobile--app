@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -112,6 +114,7 @@ fun AdminDashboardScreen(
     onResolveReport: (String) -> Unit,
     onReopenReport: (String) -> Unit,
     onAddReport: (title: String, category: String, details: String, severity: String) -> Unit,
+    onUpdateAdminProfile: (name: String, email: String, phone: String, roleTitle: String, bio: String) -> String?,
     onChangeAdminPassword: (currentPassword: String, newPassword: String, confirmPassword: String) -> String?,
     onSignOutAdmin: () -> Unit
 ) {
@@ -122,6 +125,7 @@ fun AdminDashboardScreen(
     var selectedTab by remember { mutableStateOf(AdminTab.OVERVIEW) }
     var reportFilter by remember { mutableStateOf<ReportStatus?>(null) }
     var showChangePasswordDialog by remember { mutableStateOf(false) }
+    var showEditAdminProfileDialog by remember { mutableStateOf(false) }
     var showAddReportDialog by remember { mutableStateOf(false) }
 
     val allReports = uiState.adminReports
@@ -301,11 +305,20 @@ fun AdminDashboardScreen(
                 AdminTab.USERS -> AdminUsersTab(
                     uiState = uiState,
                     snapshot = snapshot,
+                    onEditProfileClick = { showEditAdminProfileDialog = true },
                     onChangePasswordClick = { showChangePasswordDialog = true },
                     onSignOutAdmin = onSignOutAdmin
                 )
             }
         }
+    }
+
+    if (showEditAdminProfileDialog) {
+        EditAdminProfileDialog(
+            uiState = uiState,
+            onDismiss = { showEditAdminProfileDialog = false },
+            onSave = onUpdateAdminProfile
+        )
     }
 
     if (showChangePasswordDialog) {
@@ -1005,6 +1018,7 @@ private fun AdminReportsTab(
 private fun AdminUsersTab(
     uiState: SymbolaUiState,
     snapshot: AdminStatsSnapshot,
+    onEditProfileClick: () -> Unit,
     onChangePasswordClick: () -> Unit,
     onSignOutAdmin: () -> Unit
 ) {
@@ -1024,6 +1038,84 @@ private fun AdminUsersTab(
                     Modifier.weight(1f)
                 )
                 StatMiniTile("Admin Session", "Active", Modifier.weight(1f))
+            }
+        }
+
+        item {
+            SectionHeader(
+                title = "Administrator Profile & Personal Info",
+                subtitle = "Add or update your admin name, email, phone & bio"
+            )
+        }
+        item {
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, goldAccent.copy(alpha = 0.45f))
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .background(goldAccent.copy(alpha = 0.16f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AdminPanelSettings,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = uiState.adminName.ifBlank { "Administrator Profile" },
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = uiState.adminRoleTitle.ifBlank { "Lead Heritage Administrator" },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = "Email: ${uiState.adminEmail.ifBlank { "Not set" }}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "Phone: ${uiState.adminPhone.ifBlank { "Not set" }}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (uiState.adminBio.isNotBlank()) {
+                        Text(
+                            text = uiState.adminBio,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onEditProfileClick,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Add / Edit Admin Profile")
+                    }
+                }
             }
         }
 
@@ -1340,6 +1432,100 @@ private fun ChangeAdminPasswordDialog(
             if (!success) {
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
+        }
+    )
+}
+
+@Composable
+private fun EditAdminProfileDialog(
+    uiState: SymbolaUiState,
+    onDismiss: () -> Unit,
+    onSave: (name: String, email: String, phone: String, roleTitle: String, bio: String) -> String?
+) {
+    var name by remember { mutableStateOf(uiState.adminName) }
+    var email by remember { mutableStateOf(uiState.adminEmail) }
+    var phone by remember { mutableStateOf(uiState.adminPhone) }
+    var roleTitle by remember { mutableStateOf(uiState.adminRoleTitle) }
+    var bio by remember { mutableStateOf(uiState.adminBio) }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Edit Administrator Profile",
+                style = MaterialTheme.typography.headlineSmall
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it; errorMsg = null },
+                    label = { Text("Full Name") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it; errorMsg = null },
+                    label = { Text("Admin Email") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = phone,
+                    onValueChange = { phone = it; errorMsg = null },
+                    label = { Text("Phone Number (optional)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = roleTitle,
+                    onValueChange = { roleTitle = it; errorMsg = null },
+                    label = { Text("Role / Title") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = bio,
+                    onValueChange = { bio = it; errorMsg = null },
+                    label = { Text("Personal Bio / Notes") },
+                    minLines = 2,
+                    maxLines = 4,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (!errorMsg.isNullOrBlank()) {
+                    Text(
+                        text = errorMsg!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val err = onSave(name, email, phone, roleTitle, bio)
+                    if (err == null) onDismiss() else errorMsg = err
+                }
+            ) {
+                Text("Save Profile")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

@@ -46,6 +46,10 @@ data class SymbolaUiState(
     val isAdminConfigured: Boolean = false,
     val isAdminSignedIn: Boolean = false,
     val adminEmail: String = "",
+    val adminName: String = "",
+    val adminPhone: String = "",
+    val adminRoleTitle: String = "Lead Heritage Administrator",
+    val adminBio: String = "",
     val adminFailedAttempts: Int = 0,
     val adminLockedUntilMs: Long = 0L,
     val registeredUserCount: Int = 0,
@@ -112,6 +116,10 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
             isAdminConfigured = prefs.isAdminConfigured(),
             isAdminSignedIn = prefs.isAdminSignedIn(),
             adminEmail = prefs.getAdminEmail(),
+            adminName = prefs.getAdminName(),
+            adminPhone = prefs.getAdminPhone(),
+            adminRoleTitle = prefs.getAdminRoleTitle(),
+            adminBio = prefs.getAdminBio(),
             adminFailedAttempts = prefs.getAdminFailedAttempts(),
             adminLockedUntilMs = prefs.getAdminLockedUntilMs(),
             registeredUserCount = prefs.getRegisteredUserCount(),
@@ -341,6 +349,42 @@ class SymbolaViewModel(application: Application) : AndroidViewModel(application)
         } else {
             "Invalid administrator email or password."
         }
+    }
+
+    fun updateAdminProfile(
+        name: String,
+        email: String,
+        phone: String,
+        roleTitle: String,
+        bio: String
+    ): String? {
+        AuthValidator.validateDisplayName(name)?.let { return it }
+        AuthValidator.validateEmail(email)?.let { return it }
+        if (phone.isNotBlank()) {
+            AuthValidator.validateMobileNumber(phone)?.let { return it }
+        }
+        val cleanName = name.trim()
+        val cleanEmail = email.trim().lowercase()
+        val cleanPhone = if (phone.isBlank()) "" else AuthValidator.normalizeMobileNumber(phone)
+        val cleanRole = roleTitle.trim().ifBlank { "Lead Heritage Administrator" }
+        val cleanBio = bio.trim()
+
+        prefs.setAdminName(cleanName)
+        prefs.setAdminEmail(cleanEmail)
+        prefs.setAdminPhone(cleanPhone)
+        prefs.setAdminRoleTitle(cleanRole)
+        prefs.setAdminBio(cleanBio)
+
+        _uiState.update {
+            it.copy(
+                adminName = cleanName,
+                adminEmail = cleanEmail,
+                adminPhone = cleanPhone,
+                adminRoleTitle = cleanRole,
+                adminBio = cleanBio
+            )
+        }
+        return null
     }
 
     fun changeAdminPassword(

@@ -318,6 +318,7 @@ fun SymbolaApp(viewModel: SymbolaViewModel = viewModel()) {
                         onResolveReport = viewModel::resolveReport,
                         onReopenReport = viewModel::reopenReport,
                         onAddReport = viewModel::addAdminReport,
+                        onUpdateAdminProfile = viewModel::updateAdminProfile,
                         onChangeAdminPassword = viewModel::changeAdminPassword,
                         onSignOutAdmin = {
                             viewModel.signOutAdmin()
