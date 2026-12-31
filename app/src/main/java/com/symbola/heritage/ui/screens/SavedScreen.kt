@@ -44,6 +44,7 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material.icons.rounded.TempleHindu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -119,6 +120,7 @@ fun SavedScreen(
     var showResetDialog by remember { mutableStateOf(false) }
     var showClearSavedDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    var showSupportDialog by remember { mutableStateOf(false) }
     var selectedTab by remember { mutableStateOf(SavedTab.ALL) }
     var selectedCategory by remember { mutableStateOf<Category?>(null) }
     var savedSearch by remember { mutableStateOf("") }
@@ -609,6 +611,12 @@ fun SavedScreen(
                     onClick = onOpenAdminPortal
                 )
                 SettingsRow(
+                    icon = Icons.Rounded.SupportAgent,
+                    title = "Contact, Feedback & Support",
+                    subtitle = "Help & FAQ, send feedback, or contact Symbola support",
+                    onClick = { showSupportDialog = true }
+                )
+                SettingsRow(
                     icon = Icons.Rounded.Info,
                     title = "About Symbola",
                     subtitle = "Version 1.0.0 • Cultural Symbols, Traditions & Heritage",
@@ -623,6 +631,21 @@ fun SavedScreen(
                 )
             }
         }
+    }
+
+    if (showSupportDialog) {
+        HelpAndSupportDialog(
+            onDismiss = { showSupportDialog = false },
+            onSendFeedback = { feedbackText ->
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_EMAIL, arrayOf("support@symbola.heritage.app"))
+                    putExtra(Intent.EXTRA_SUBJECT, "Symbola App Feedback & Support")
+                    putExtra(Intent.EXTRA_TEXT, feedbackText)
+                }
+                context.startActivity(Intent.createChooser(shareIntent, "Send Feedback / Support"))
+            }
+        )
     }
 
     // Add / Edit Reference Note Dialog
@@ -975,4 +998,79 @@ private fun SettingsRow(
             }
         }
     }
+}
+
+@Composable
+private fun HelpAndSupportDialog(
+    onDismiss: () -> Unit,
+    onSendFeedback: (String) -> Unit
+) {
+    var feedback by remember { mutableStateOf("") }
+    var submitted by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Contact, Feedback & Support",
+                style = MaterialTheme.typography.headlineSmall
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Help & FAQ",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "• All 87+ cultural entries, symbols, and quizzes work 100% offline.\n" +
+                        "• Save entries to Bookmarks or Favorites and attach personal notes in your Vault.\n" +
+                        "• Use Forgot Password on the Login screen to recover your account with a 6-digit OTP.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "Support Email: support@symbola.heritage.app",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                OutlinedTextField(
+                    value = feedback,
+                    onValueChange = {
+                        feedback = it
+                        submitted = false
+                    },
+                    label = { Text("Your Feedback or Question") },
+                    placeholder = { Text("Share suggestions, report an issue, or request a cultural symbol...") },
+                    minLines = 3,
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (submitted) {
+                    Text(
+                        text = "Thank you! Your feedback has been prepared for sending.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val text = feedback.trim().ifBlank { "Hello Symbola Support Team," }
+                    submitted = true
+                    onSendFeedback(text)
+                }
+            ) {
+                Text("Send Feedback")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close")
+            }
+        }
+    )
 }
