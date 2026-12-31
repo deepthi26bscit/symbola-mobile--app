@@ -5,7 +5,11 @@ import androidx.compose.ui.graphics.Color
 enum class Category(val label: String, val pluralLabel: String) {
     SYMBOL("Symbol", "Symbols"),
     TRADITION("Tradition", "Traditions"),
-    HERITAGE("Heritage", "Living Heritage")
+    HERITAGE("Heritage", "Living Heritage"),
+    TRADITIONAL_ART("Traditional Art", "Traditional Arts"),
+    RELIGION("Religion", "Religion & Faith"),
+    HISTORY("History", "History"),
+    MONUMENTS("Monuments", "Monuments")
 }
 
 enum class Region(val label: String, val shortLabel: String, val accentHex: Long) {

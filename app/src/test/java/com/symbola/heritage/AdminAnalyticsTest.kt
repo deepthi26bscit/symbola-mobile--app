@@ -24,7 +24,7 @@ class AdminAnalyticsTest {
         assertEquals(HeritageRepository.symbols.size, snapshot.totalSymbols)
         assertEquals(HeritageRepository.traditions.size, snapshot.totalTraditions)
         assertEquals(HeritageRepository.livingHeritage.size, snapshot.totalLivingHeritage)
-        assertEquals(3, snapshot.totalCategories)
+        assertEquals(7, snapshot.totalCategories)
         assertEquals(6, snapshot.totalRegions)
 
         assertEquals(2, snapshot.openReports)
@@ -75,7 +75,7 @@ class AdminAnalyticsTest {
         )
         assertTrue(summary.contains("Total Registered Users: 2"))
         assertTrue(summary.contains("Cultural Symbols: ${HeritageRepository.symbols.size}"))
-        assertTrue(summary.contains("Categories: 3"))
+        assertTrue(summary.contains("Categories: 7"))
         assertTrue(summary.contains("Open: 4"))
         assertTrue(summary.contains("admin@symbola.org"))
     }

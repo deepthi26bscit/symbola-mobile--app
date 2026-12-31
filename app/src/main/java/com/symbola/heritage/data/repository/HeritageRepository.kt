@@ -352,6 +352,10 @@ object HeritageRepository {
             Category.SYMBOL -> symbols
             Category.TRADITION -> traditions
             Category.HERITAGE -> livingHeritage
+            Category.TRADITIONAL_ART,
+            Category.RELIGION,
+            Category.HISTORY,
+            Category.MONUMENTS -> allItems.filter { it.category == item.category }
         }.sortedBy { it.title }
         val index = list.indexOfFirst { it.id == item.id }
         if (index == -1 || list.size <= 1) return null to null

@@ -202,9 +202,11 @@ fun HeritageArtworkMedallion(
 
                 else -> {
                     when (item.category) {
-                        Category.SYMBOL -> drawMandala(c, r * 0.8f)
-                        Category.TRADITION -> drawSunburst(c, r * 0.8f, item.accentColor, item.secondaryAccentColor)
-                        Category.HERITAGE -> drawZelligeTile(c, r * 0.8f)
+                        Category.SYMBOL, Category.RELIGION -> drawMandala(c, r * 0.8f)
+                        Category.TRADITION, Category.TRADITIONAL_ART ->
+                            drawSunburst(c, r * 0.8f, item.accentColor, item.secondaryAccentColor)
+                        Category.HERITAGE, Category.HISTORY, Category.MONUMENTS ->
+                            drawZelligeTile(c, r * 0.8f)
                     }
                 }
             }
